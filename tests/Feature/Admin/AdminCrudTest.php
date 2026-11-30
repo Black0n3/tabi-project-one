@@ -3,17 +3,12 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\UnitStatus;
-use App\Livewire\Admin\Investors\Form as InvestorForm;
-use App\Livewire\Admin\Investors\IndexPage as InvestorsIndex;
-use App\Livewire\Shared\Buildings\Form as BuildingForm;
-use App\Livewire\Shared\Floors\Form as FloorForm;
-use App\Livewire\Shared\Projects\Form as ProjectForm;
-use App\Livewire\Shared\Rooms\Form as RoomForm;
-use App\Livewire\Shared\Units\Form as UnitForm;
+use App\Livewire\Admin\Buildings\Form as BuildingForm;
+use App\Livewire\Admin\Floors\Form as FloorForm;
+use App\Livewire\Admin\Rooms\Form as RoomForm;
+use App\Livewire\Admin\Units\Form as UnitForm;
 use App\Models\Building;
 use App\Models\Floor;
-use App\Models\Investor;
-use App\Models\Project;
 use App\Models\Room;
 use App\Models\Unit;
 use App\Models\User;
@@ -36,134 +31,9 @@ class AdminCrudTest extends TestCase
         $this->actingAs(User::factory()->admin()->create());
     }
 
-    public function test_admin_can_create_an_investor_with_a_login_and_logo(): void
+    public function test_admin_can_create_a_building(): void
     {
-        Livewire::test(InvestorForm::class)
-            ->set('name', 'Marko Marić')
-            ->set('email', 'marko@primjer.hr')
-            ->set('password', 'lozinka123')
-            ->set('company_name', 'Marić Gradnja d.o.o.')
-            ->set('oib', '11122233344')
-            ->set('contact_phone', '+385 91 000 0000')
-            ->set('contact_email', 'kontakt@maric.hr')
-            ->set('logo', UploadedFile::fake()->image('logo.png'))
-            ->call('save')
-            ->assertHasNoErrors();
-
-        $this->assertDatabaseHas('users', ['email' => 'marko@primjer.hr', 'role' => 'investor']);
-
-        $investor = Investor::where('company_name', 'Marić Gradnja d.o.o.')->firstOrFail();
-        $this->assertNotNull($investor->logo_path);
-        Storage::disk('public')->assertExists($investor->logo_path);
-        $this->assertStringEndsWith('.webp', $investor->logo_path);
-    }
-
-    public function test_uploaded_png_is_converted_to_webp(): void
-    {
-        Livewire::test(InvestorForm::class)
-            ->set('name', 'Ana Anić')
-            ->set('email', 'ana@primjer.hr')
-            ->set('password', 'lozinka123')
-            ->set('company_name', 'Anić Gradnja d.o.o.')
-            ->set('logo', UploadedFile::fake()->image('logo.png'))
-            ->call('save')
-            ->assertHasNoErrors();
-
-        $investor = Investor::where('company_name', 'Anić Gradnja d.o.o.')->firstOrFail();
-
-        $this->assertStringEndsWith('.webp', $investor->logo_path);
-        $this->assertSame('image/webp', Storage::disk('public')->mimeType($investor->logo_path));
-    }
-
-    public function test_investor_creation_requires_unique_email(): void
-    {
-        $existing = User::factory()->create();
-
-        Livewire::test(InvestorForm::class)
-            ->set('name', 'Netko')
-            ->set('email', $existing->email)
-            ->set('password', 'lozinka123')
-            ->set('company_name', 'Tvrtka d.o.o.')
-            ->call('save')
-            ->assertHasErrors(['email']);
-    }
-
-    public function test_admin_can_edit_investor_without_changing_password(): void
-    {
-        $investorUser = User::factory()->investor()->create(['password' => bcrypt('staralozinka')]);
-        $investor = Investor::factory()->for($investorUser, 'user')->create();
-
-        Livewire::test(InvestorForm::class, ['investor' => $investor])
-            ->set('company_name', 'Novi naziv d.o.o.')
-            ->call('save')
-            ->assertHasNoErrors();
-
-        $this->assertSame('Novi naziv d.o.o.', $investor->fresh()->company_name);
-        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('staralozinka', $investorUser->fresh()->password));
-    }
-
-    public function test_investors_index_lists_and_searches_by_company_name(): void
-    {
-        Investor::factory()->create(['company_name' => 'Alfa Gradnja']);
-        Investor::factory()->create(['company_name' => 'Beta Nekretnine']);
-
-        Livewire::test(InvestorsIndex::class)
-            ->assertSee('Alfa Gradnja')
-            ->assertSee('Beta Nekretnine')
-            ->set('search', 'Alfa')
-            ->assertSee('Alfa Gradnja')
-            ->assertDontSee('Beta Nekretnine');
-    }
-
-    public function test_deleting_investor_from_index_removes_login_and_cascades(): void
-    {
-        $investor = Investor::factory()->create();
-        $project = Project::factory()->for($investor)->create();
-
-        Livewire::test(InvestorsIndex::class)
-            ->call('delete', $investor->id);
-
-        $this->assertDatabaseMissing('users', ['id' => $investor->user_id]);
-        $this->assertDatabaseMissing('investors', ['id' => $investor->id]);
-        $this->assertDatabaseMissing('projects', ['id' => $project->id]);
-    }
-
-    public function test_admin_can_create_project_for_an_investor(): void
-    {
-        $investor = Investor::factory()->create();
-
-        Livewire::test(ProjectForm::class, ['investorId' => $investor->id])
-            ->set('name', 'Rezidencija Test')
-            ->set('location', 'Split')
-            ->set('cover_image', UploadedFile::fake()->image('cover.jpg'))
-            ->call('save')
-            ->assertHasNoErrors();
-
-        $project = Project::where('name', 'Rezidencija Test')->firstOrFail();
-        $this->assertSame($investor->id, $project->investor_id);
-        Storage::disk('public')->assertExists($project->cover_image);
-        $this->assertStringEndsWith('.webp', $project->cover_image);
-    }
-
-    public function test_admin_can_mark_a_project_as_hidden(): void
-    {
-        $investor = Investor::factory()->create();
-
-        Livewire::test(ProjectForm::class, ['investorId' => $investor->id])
-            ->set('name', 'Interni Projekt')
-            ->set('is_hidden', true)
-            ->call('save')
-            ->assertHasNoErrors();
-
-        $project = Project::where('name', 'Interni Projekt')->firstOrFail();
-        $this->assertTrue($project->is_hidden);
-    }
-
-    public function test_admin_can_create_building_for_a_project(): void
-    {
-        $project = Project::factory()->create();
-
-        Livewire::test(BuildingForm::class, ['projectId' => $project->id])
+        Livewire::test(BuildingForm::class)
             ->set('name', 'Zgrada B')
             ->set('type', 'urbana_vila')
             ->set('facade_image', UploadedFile::fake()->image('facade.jpg'))
@@ -171,7 +41,6 @@ class AdminCrudTest extends TestCase
             ->assertHasNoErrors();
 
         $building = Building::where('name', 'Zgrada B')->firstOrFail();
-        $this->assertSame($project->id, $building->project_id);
         Storage::disk('public')->assertExists($building->facade_image);
         $this->assertStringEndsWith('.webp', $building->facade_image);
     }
@@ -246,15 +115,12 @@ class AdminCrudTest extends TestCase
 
     public function test_show_pages_render_full_hierarchy(): void
     {
-        $investor = Investor::factory()->create();
-        $project = Project::factory()->for($investor)->create();
-        $building = Building::factory()->for($project)->create();
+        $building = Building::factory()->create();
         $floor = Floor::factory()->for($building)->create();
         $unit = Unit::factory()->for($building)->create(['floor_id' => $floor->id]);
         Room::factory()->for($unit)->create(['name' => 'Dnevni boravak']);
 
-        $this->get(route('admin.investors.show', $investor))->assertOk()->assertSee($project->name);
-        $this->get(route('admin.projects.show', $project))->assertOk()->assertSee($building->name);
+        $this->get(route('admin.dashboard'))->assertOk()->assertSee($building->name)->assertSee($unit->code);
         $this->get(route('admin.buildings.show', $building))->assertOk()->assertSee($floor->label)->assertSee($unit->code);
         $this->get(route('admin.units.show', $unit))->assertOk()->assertSee('Dnevni boravak');
     }

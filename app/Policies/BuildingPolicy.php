@@ -9,7 +9,7 @@ class BuildingPolicy
 {
     public function view(User $user, Building $building): bool
     {
-        return $user->isAdmin() || $building->belongsToInvestor($user->investor?->id);
+        return $user->isAdmin();
     }
 
     public function update(User $user, Building $building): bool

@@ -9,7 +9,7 @@ class RoomPolicy
 {
     public function view(User $user, Room $room): bool
     {
-        return $user->isAdmin() || $room->belongsToInvestor($user->investor?->id);
+        return $user->isAdmin();
     }
 
     public function update(User $user, Room $room): bool

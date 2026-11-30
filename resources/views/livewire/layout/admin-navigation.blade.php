@@ -32,12 +32,15 @@ new class extends Component
 
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     <a href="{{ route('admin.dashboard') }}" wire:navigate
-                        class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-semibold {{ request()->routeIs('admin.dashboard') ? 'border-brand-sky text-white' : 'border-transparent text-white/60 hover:text-white hover:border-white/30' }}">
-                        {{ __('Nadzorna ploča') }}
+                        class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-semibold {{ request()->routeIs('admin.dashboard', 'admin.buildings.*', 'admin.floors.*', 'admin.units.*', 'admin.rooms.*') ? 'border-brand-sky text-white' : 'border-transparent text-white/60 hover:text-white hover:border-white/30' }}">
+                        {{ __('Objekti i stanovi') }}
                     </a>
-                    <a href="{{ route('admin.investors.index') }}" wire:navigate
-                        class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-semibold {{ request()->routeIs('admin.investors.*') ? 'border-brand-sky text-white' : 'border-transparent text-white/60 hover:text-white hover:border-white/30' }}">
-                        {{ __('Investitori') }}
+                    <a href="{{ route('admin.inquiries.index') }}" wire:navigate
+                        class="inline-flex items-center gap-2 px-1 pt-1 border-b-2 text-sm font-semibold {{ request()->routeIs('admin.inquiries.*') ? 'border-brand-sky text-white' : 'border-transparent text-white/60 hover:text-white hover:border-white/30' }}">
+                        {{ __('Upiti') }}
+                        @if ($unread = \App\Models\Inquiry::unread()->count())
+                            <span class="rounded-full bg-brand-sky px-1.5 text-[11px] font-extrabold text-navy-950">{{ $unread }}</span>
+                        @endif
                     </a>
                 </div>
             </div>
@@ -85,11 +88,11 @@ new class extends Component
         <div class="pt-2 pb-3 space-y-1">
             <a href="{{ route('admin.dashboard') }}" wire:navigate
                 class="block ps-3 pe-4 py-2 border-l-4 text-base font-semibold {{ request()->routeIs('admin.dashboard') ? 'border-brand-sky text-white bg-white/10' : 'border-transparent text-white/60' }}">
-                {{ __('Nadzorna ploča') }}
+                {{ __('Objekti i stanovi') }}
             </a>
-            <a href="{{ route('admin.investors.index') }}" wire:navigate
-                class="block ps-3 pe-4 py-2 border-l-4 text-base font-semibold {{ request()->routeIs('admin.investors.*') ? 'border-brand-sky text-white bg-white/10' : 'border-transparent text-white/60' }}">
-                {{ __('Investitori') }}
+            <a href="{{ route('admin.inquiries.index') }}" wire:navigate
+                class="block ps-3 pe-4 py-2 border-l-4 text-base font-semibold {{ request()->routeIs('admin.inquiries.*') ? 'border-brand-sky text-white bg-white/10' : 'border-transparent text-white/60' }}">
+                {{ __('Upiti') }}
             </a>
         </div>
 

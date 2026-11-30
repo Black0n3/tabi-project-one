@@ -58,8 +58,32 @@ class Unit extends Model
         return $this->hasMany(Room::class);
     }
 
-    public function belongsToInvestor(?int $investorId): bool
+    public function inquiries(): HasMany
     {
-        return $this->building->belongsToInvestor($investorId);
+        return $this->hasMany(Inquiry::class);
+    }
+
+    /**
+     * "Dvosobni", "Trosobni"... -- kako se stanovi uobičajeno oglašavaju.
+     */
+    public function roomLabel(): ?string
+    {
+        return match (true) {
+            $this->room_count === null => null,
+            $this->room_count === 1 => 'Jednosobni',
+            $this->room_count === 2 => 'Dvosobni',
+            $this->room_count === 3 => 'Trosobni',
+            $this->room_count === 4 => 'Četverosobni',
+            $this->room_count === 5 => 'Peterosobni',
+            default => $this->room_count.'-sobni',
+        };
+    }
+
+    /**
+     * Zbroj terasa, lođa i vrtova (prostorije označene kao vanjske).
+     */
+    public function outdoorArea(): float
+    {
+        return (float) $this->rooms->where('is_outdoor', true)->sum(fn (Room $room) => (float) $room->area_m2);
     }
 }

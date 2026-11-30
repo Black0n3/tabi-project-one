@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Enums\BuildingType;
 use App\Models\Building;
-use App\Models\Project;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -20,7 +19,6 @@ class BuildingFactory extends Factory
     public function definition(): array
     {
         return [
-            'project_id' => Project::factory(),
             'name' => 'Zgrada '.fake()->randomLetter(),
             'type' => fake()->randomElement(BuildingType::cases()),
             'address' => fake()->streetAddress(),

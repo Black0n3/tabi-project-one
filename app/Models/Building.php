@@ -7,10 +7,9 @@ use Database\Factories\BuildingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['project_id', 'name', 'type', 'address', 'facade_image'])]
+#[Fillable(['name', 'type', 'address', 'facade_image'])]
 class Building extends Model
 {
     /** @use HasFactory<BuildingFactory> */
@@ -23,11 +22,6 @@ class Building extends Model
         ];
     }
 
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
-    }
-
     public function floors(): HasMany
     {
         return $this->hasMany(Floor::class)->orderBy('order');
@@ -36,10 +30,5 @@ class Building extends Model
     public function units(): HasMany
     {
         return $this->hasMany(Unit::class);
-    }
-
-    public function belongsToInvestor(?int $investorId): bool
-    {
-        return $this->project->belongsToInvestor($investorId);
     }
 }

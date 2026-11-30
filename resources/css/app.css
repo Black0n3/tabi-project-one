@@ -4,33 +4,51 @@
 
 [x-cloak] { display: none !important; }
 
-@keyframes tabi-twinkle { 0%, 100% { opacity: .35 } 50% { opacity: 1 } }
-@keyframes tabi-twinkle-soft { 0%, 100% { opacity: .15 } 50% { opacity: .85 } }
-@keyframes tabi-drift { 0%, 100% { transform: translate(0, 0) scale(1.04) } 50% { transform: translate(-16px, -8px) scale(1.04) } }
-@keyframes tabi-float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-7px) } }
-@keyframes tabi-pulse-dot { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
+/* ------------------------------------------------------------------
+ | Javna stranica projekta
+ * ------------------------------------------------------------------ */
 
-@layer utilities {
-    .anim-twinkle { animation: tabi-twinkle 4.6s ease-in-out infinite; }
-    .anim-twinkle-b { animation: tabi-twinkle-soft 3.7s ease-in-out infinite .8s; }
-    .anim-twinkle-c { animation: tabi-twinkle 5.3s ease-in-out infinite 1.6s; }
-    .anim-drift { animation: tabi-drift 16s ease-in-out infinite; will-change: transform; }
-    .anim-float { animation: tabi-float 4.5s ease-in-out infinite; }
-    .anim-pulse-dot { animation: tabi-pulse-dot 1.8s ease-in-out infinite; }
-
-    /* Window grid on the animated hero towers */
-    .mullions {
-        background-image:
-            repeating-linear-gradient(0deg, rgba(160,190,255,.10) 0 2px, transparent 2px 32px),
-            repeating-linear-gradient(90deg, rgba(160,190,255,.10) 0 2px, transparent 2px 42px);
+@layer components {
+    /* Mali tehnički natpisi -- kao kote na nacrtu */
+    .eyebrow {
+        @apply font-mono text-[11px] font-medium uppercase tracking-[0.22em];
     }
 
-    .window-glow {
-        background: #FFD9A0;
-        box-shadow: 0 0 14px 3px rgba(255, 196, 120, .6);
+    .pl-btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.18em] transition duration-300;
+    }
+
+    .pl-chip {
+        @apply inline-flex min-w-[2.75rem] items-center justify-center rounded-full border px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition;
+    }
+
+    .pl-input {
+        @apply block w-full rounded-none border-0 border-b border-soot/25 bg-transparent px-0 py-3 text-[15px] text-soot placeholder:text-soot/40 focus:border-clay focus:ring-0;
     }
 }
 
+@layer utilities {
+    .text-balance { text-wrap: balance; }
+
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* Dvostruki klizač površine: samo ručice primaju klik */
+    .range-dual { pointer-events: none; -webkit-appearance: none; appearance: none; background: transparent; }
+    .range-dual::-webkit-slider-thumb { pointer-events: auto; -webkit-appearance: none; height: 18px; width: 18px; border-radius: 9999px; background: #F4EEE5; border: 2px solid #1E1714; cursor: grab; }
+    .range-dual::-moz-range-thumb { pointer-events: auto; height: 14px; width: 14px; border-radius: 9999px; background: #F4EEE5; border: 2px solid #1E1714; cursor: grab; }
+}
+
+/* Pojavljivanje sekcija pri skrolanju (klasu dodaje resources/js/project.js).
+   Izvan @layer-a da je Tailwind ne izbaci. */
+[data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 1s cubic-bezier(.2,.7,.2,1), transform 1s cubic-bezier(.2,.7,.2,1);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal].is-in { opacity: 1; transform: none; }
+
 @media (prefers-reduced-motion: reduce) {
-    .anim-twinkle, .anim-twinkle-b, .anim-twinkle-c, .anim-drift, .anim-float, .anim-pulse-dot { animation: none; }
+    [data-reveal] { opacity: 1; transform: none; transition: none; }
 }

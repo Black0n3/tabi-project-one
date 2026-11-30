@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['unit_id', 'name', 'area_m2', 'polygon'])]
+#[Fillable(['unit_id', 'name', 'area_m2', 'is_outdoor', 'polygon'])]
 class Room extends Model
 {
     /** @use HasFactory<RoomFactory> */
@@ -18,6 +18,7 @@ class Room extends Model
     {
         return [
             'area_m2' => 'decimal:2',
+            'is_outdoor' => 'boolean',
             'polygon' => 'array',
         ];
     }
@@ -25,10 +26,5 @@ class Room extends Model
     public function unit(): BelongsTo
     {
         return $this->belongsTo(Unit::class);
-    }
-
-    public function belongsToInvestor(?int $investorId): bool
-    {
-        return $this->unit->belongsToInvestor($investorId);
     }
 }

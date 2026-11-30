@@ -76,15 +76,6 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('admin.dashboard'));
     }
 
-    public function test_dashboard_redirects_investor_to_investor_panel(): void
-    {
-        $user = User::factory()->investor()->create();
-
-        $response = $this->actingAs($user)->get('/dashboard');
-
-        $response->assertRedirect(route('investitor.dashboard'));
-    }
-
     public function test_users_can_logout(): void
     {
         $user = User::factory()->create();

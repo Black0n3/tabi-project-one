@@ -22,12 +22,6 @@ class DatabaseSeeder extends Seeder
             'role' => UserRole::Admin,
         ]);
 
-        User::factory()->create([
-            'name' => 'TabarDI - Investitor',
-            'email' => 'investitor@tabi.hr',
-            'role' => UserRole::Investor,
-        ]);
-
-        $this->call(DemoDataSeeder::class);
+        $this->call(ProjectSeeder::class);
     }
 }

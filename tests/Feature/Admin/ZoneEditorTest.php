@@ -2,12 +2,11 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Livewire\Shared\Buildings\ZonesPage as BuildingZones;
-use App\Livewire\Shared\Floors\ZonesPage as FloorZones;
-use App\Livewire\Shared\Units\ZonesPage as UnitZones;
+use App\Livewire\Admin\Buildings\ZonesPage as BuildingZones;
+use App\Livewire\Admin\Floors\ZonesPage as FloorZones;
+use App\Livewire\Admin\Units\ZonesPage as UnitZones;
 use App\Models\Building;
 use App\Models\Floor;
-use App\Models\Investor;
 use App\Models\Room;
 use App\Models\Unit;
 use App\Models\User;
@@ -107,44 +106,5 @@ class ZoneEditorTest extends TestCase
 
         $room = Room::where('unit_id', $unit->id)->where('name', 'Kuhinja')->firstOrFail();
         $this->assertEquals($this->triangle, $room->polygon);
-    }
-
-    public function test_investor_cannot_open_zones_editor_for_another_investors_building(): void
-    {
-        $investorUser = User::factory()->investor()->create();
-        Investor::factory()->for($investorUser, 'user')->create();
-
-        $foreignBuilding = Building::factory()->create();
-
-        $this->actingAs($investorUser);
-
-        Livewire::test(BuildingZones::class, ['building' => $foreignBuilding])
-            ->assertForbidden();
-    }
-
-    public function test_investor_cannot_open_zones_editor_for_another_investors_floor(): void
-    {
-        $investorUser = User::factory()->investor()->create();
-        Investor::factory()->for($investorUser, 'user')->create();
-
-        $foreignFloor = Floor::factory()->create();
-
-        $this->actingAs($investorUser);
-
-        Livewire::test(FloorZones::class, ['floor' => $foreignFloor])
-            ->assertForbidden();
-    }
-
-    public function test_investor_cannot_open_zones_editor_for_another_investors_unit(): void
-    {
-        $investorUser = User::factory()->investor()->create();
-        Investor::factory()->for($investorUser, 'user')->create();
-
-        $foreignUnit = Unit::factory()->create();
-
-        $this->actingAs($investorUser);
-
-        Livewire::test(UnitZones::class, ['unit' => $foreignUnit])
-            ->assertForbidden();
     }
 }

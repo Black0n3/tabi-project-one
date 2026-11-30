@@ -4,10 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Building;
 use App\Models\Floor;
-use App\Models\Investor;
-use App\Models\Project;
 use App\Models\Room;
 use App\Models\Unit;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -24,17 +23,11 @@ class PljesevickaSeederTest extends TestCase
         $this->seed();
     }
 
-    public function test_seeds_a_single_investor_with_the_pljesevicka_project(): void
+    public function test_seeds_only_an_admin_and_the_two_buildings(): void
     {
-        $this->assertSame(1, Investor::count());
-        $this->assertSame('TabarDI - Investitor', Investor::first()->company_name);
+        $this->assertSame(['admin@tabi.hr'], User::pluck('email')->all());
 
-        $this->assertSame(1, Project::count());
-        $project = Project::first();
-        $this->assertSame('Plješevička', $project->name);
-        $this->assertCount(2, $project->buildings);
-        $this->assertSame(['Plješevička 11', 'Plješevička 13'], $project->buildings->pluck('name')->sort()->values()->all());
-
+        $this->assertSame(['Plješevička 11', 'Plješevička 13'], Building::orderBy('name')->pluck('name')->all());
         $this->assertSame(6, Floor::count());
         $this->assertSame(6, Unit::count());
         $this->assertEqualsCanonicalizing(['1A', '2A', '3A', '1B', '2B', '3B'], Unit::pluck('code')->all());
@@ -46,23 +39,19 @@ class PljesevickaSeederTest extends TestCase
         $this->assertEqualsWithDelta(97.46, (float) Unit::where('code', '2B')->value('area_m2'), 0.001);
         $this->assertEqualsWithDelta(87.22, (float) Unit::where('code', '3A')->value('area_m2'), 0.001);
 
-        // Neto površina stana je zbroj prostorija (bez terasa) -- kako je navedeno u tablicama.
+        // Neto površina stana je zbroj unutarnjih prostorija; terase su vanjski prostor.
         foreach (Unit::with('rooms')->get() as $unit) {
-            $sum = $unit->rooms->filter(fn (Room $r) => ! str_starts_with($r->name, 'Terasa'))->sum(fn (Room $r) => (float) $r->area_m2);
+            $sum = $unit->rooms->where('is_outdoor', false)->sum(fn (Room $r) => (float) $r->area_m2);
             $this->assertEqualsWithDelta((float) $unit->area_m2, $sum, 0.011, "Zbroj prostorija stana {$unit->code}");
         }
+
+        $this->assertEqualsWithDelta(27.32, Unit::with('rooms')->where('code', '1A')->first()->outdoorArea(), 0.001);
+        $this->assertEqualsWithDelta(48.91, Unit::with('rooms')->where('code', '2A')->first()->outdoorArea(), 0.001);
+        $this->assertEqualsWithDelta(29.51, Unit::with('rooms')->where('code', '3B')->first()->outdoorArea(), 0.001);
     }
 
     public function test_every_zone_is_drawn_on_its_image(): void
     {
-        $project = Project::first();
-        Storage::disk('public')->assertExists($project->cover_image);
-        $this->assertNotEmpty($project->gallery);
-
-        foreach ($project->gallery as $item) {
-            Storage::disk('public')->assertExists($item['path']);
-        }
-
         foreach (Building::all() as $building) {
             Storage::disk('public')->assertExists($building->facade_image);
         }
@@ -81,13 +70,21 @@ class PljesevickaSeederTest extends TestCase
         }
     }
 
-    public function test_project_page_shows_the_gallery(): void
+    public function test_gallery_images_from_config_exist(): void
     {
-        $project = Project::first();
+        $this->assertFileExists(public_path(config('project.hero.image')));
 
-        $this->get(route('public.projects.show', $project))
+        foreach (config('project.gallery') as $item) {
+            $this->assertFileExists(public_path($item['file']));
+        }
+    }
+
+    public function test_project_page_shows_all_six_units(): void
+    {
+        $this->get('/')
             ->assertOk()
             ->assertSee('Galerija')
-            ->assertSee('Vrt i terasa stana u prizemlju');
+            ->assertViewHas('units', fn ($units) => $units->pluck('code')->sort()->values()->all() === ['1A', '1B', '2A', '2B', '3A', '3B'])
+            ->assertViewHas('facades', fn ($facades) => $facades->count() === 2 && $facades->every(fn ($f) => count($f['floors']) === 3));
     }
 }

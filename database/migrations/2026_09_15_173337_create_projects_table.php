@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\ProjectStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -18,7 +17,7 @@ return new class extends Migration
             $table->string('name');
             $table->text('description')->nullable();
             $table->string('location')->nullable();
-            $table->string('status')->default(ProjectStatus::InProgress->value);
+            $table->string('status')->default('u_izgradnji');
             $table->string('cover_image')->nullable();
             $table->boolean('is_featured')->default(false);
             $table->timestamps();

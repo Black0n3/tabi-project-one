@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Investor;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -14,63 +13,35 @@ class RoleAccessTest extends TestCase
     public function test_guest_is_redirected_to_login_from_admin_panel(): void
     {
         $this->get('/admin/dashboard')->assertRedirect(route('login'));
-    }
-
-    public function test_guest_is_redirected_to_login_from_investor_panel(): void
-    {
-        $this->get('/investitor/dashboard')->assertRedirect(route('login'));
+        $this->get('/admin/upiti')->assertRedirect(route('login'));
     }
 
     public function test_admin_can_access_admin_dashboard(): void
     {
-        $admin = User::factory()->admin()->create();
-
-        $this->actingAs($admin)
+        $this->actingAs(User::factory()->admin()->create())
             ->get('/admin/dashboard')
             ->assertOk()
             ->assertSee('Nadzorna ploča');
     }
 
-    public function test_investor_can_access_investor_dashboard(): void
+    public function test_dashboard_shortcut_redirects_to_admin(): void
     {
-        $investorUser = User::factory()->investor()->create();
-        Investor::factory()->for($investorUser, 'user')->create();
-
-        $this->actingAs($investorUser)
-            ->get('/investitor/dashboard')
-            ->assertOk()
-            ->assertSee('Moji projekti');
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/dashboard')
+            ->assertRedirect('/admin/dashboard');
     }
 
-    public function test_investor_cannot_access_admin_panel(): void
+    public function test_investor_and_project_panels_no_longer_exist(): void
     {
-        $investor = User::factory()->investor()->create();
+        $this->actingAs(User::factory()->admin()->create());
 
-        $this->actingAs($investor)
-            ->get('/admin/dashboard')
-            ->assertForbidden();
-    }
-
-    public function test_admin_cannot_access_investor_panel(): void
-    {
-        $admin = User::factory()->admin()->create();
-
-        $this->actingAs($admin)
-            ->get('/investitor/dashboard')
-            ->assertForbidden();
+        $this->get('/investitor/dashboard')->assertNotFound();
+        $this->get('/admin/investitori')->assertNotFound();
+        $this->get('/projekti')->assertNotFound();
     }
 
     public function test_registration_route_is_disabled(): void
     {
         $this->get('/register')->assertNotFound();
-    }
-
-    public function test_investor_cannot_access_admin_investors_crud(): void
-    {
-        $investor = User::factory()->investor()->create();
-
-        $this->actingAs($investor)
-            ->get('/admin/investitori')
-            ->assertForbidden();
     }
 }

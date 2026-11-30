@@ -7,6 +7,7 @@ export default {
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './storage/framework/views/*.php',
         './resources/views/**/*.blade.php',
+        './resources/js/**/*.js',
     ],
 
     theme: {
@@ -14,8 +15,19 @@ export default {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
                 display: ['Fraunces', ...defaultTheme.fontFamily.serif],
+                // Javna stranica projekta
+                body: ['Manrope', ...defaultTheme.fontFamily.sans],
+                mono: ['"JetBrains Mono"', ...defaultTheme.fontFamily.mono],
             },
             colors: {
+                // --- Javna stranica projekta (Plješevička): terakota fasada, opeka, vrt ---
+                cream: { DEFAULT: '#F4EEE5', 50: '#FAF7F2' },
+                sand: { DEFAULT: '#E7DDCF', deep: '#D5C6B1' },
+                soot: { DEFAULT: '#1E1714', 900: '#151010', 800: '#2A211D', 700: '#3B2F29', 600: '#5A4A40' },
+                clay: { DEFAULT: '#B5502F', light: '#D46E49', dark: '#8C3A20', soft: '#F0D8CB' },
+                leaf: { DEFAULT: '#5E7A3C', light: '#93B567' },
+                ochre: '#D39A3B',
+                // --- Admin panel ---
                 navy: {
                     950: '#06122B',
                     900: '#0A1E45',

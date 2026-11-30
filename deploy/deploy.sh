@@ -103,7 +103,7 @@ if [ -f "$CF_TOKEN_FILE" ]; then
 fi
 
 say "Smoke test"
-for path in / /projekti /jedinice /login; do
+for path in / /sitemap.xml /stanovi/1A /login; do
   code=$(curl -s -o /dev/null -w '%{http_code}' "https://$CF_HOST$path")
   printf '  %s  %s\n' "$code" "$path"
 done

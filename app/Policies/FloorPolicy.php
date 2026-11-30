@@ -9,7 +9,7 @@ class FloorPolicy
 {
     public function view(User $user, Floor $floor): bool
     {
-        return $user->isAdmin() || $floor->belongsToInvestor($user->investor?->id);
+        return $user->isAdmin();
     }
 
     public function update(User $user, Floor $floor): bool
