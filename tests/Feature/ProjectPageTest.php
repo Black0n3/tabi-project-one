@@ -62,6 +62,9 @@ class ProjectPageTest extends TestCase
     public function test_sitemap_lists_the_project_page(): void
     {
         $this->get('/sitemap.xml')->assertOk()->assertSee(route('home'));
+
+        $this->makeUnit();
+        $this->get('/sitemap.xml')->assertOk()->assertSee('<lastmod>', false);
     }
 
     public function test_visitor_can_send_an_inquiry_for_a_unit(): void
