@@ -1,6 +1,6 @@
 /**
- * Javna stranica projekta: zaglavlje, pojavljivanje
- * sekcija i Alpine komponenta za odabir stanova (fasada / popis / detalj).
+ * Javna stranica projekta: zaglavlje, izmjena fotografija u naslovnoj, pojavljivanje
+ * sekcija i Alpine komponenta za odabir stanova (pročelje / tlocrti / detalj).
  *
  * Alpine dolazi s Livewireom (obrazac za upit je Livewire komponenta), pa se
  * komponenta registrira na 'alpine:init'.
@@ -36,6 +36,48 @@ function initHeader() {
         menu.classList.add('hidden');
         toggle.setAttribute('aria-expanded', 'false');
     }));
+}
+
+/* ------------------------------------------------------------------ */
+/* Naslovna: vizualizacije eksterijera u pozadini                      */
+/* ------------------------------------------------------------------ */
+function initHeroSlides() {
+    const slides = [...document.querySelectorAll('[data-hero-slide]')];
+    const dots = [...document.querySelectorAll('[data-hero-dot]')];
+    if (slides.length < 2) return;
+
+    let current = 0;
+    let wanted = 0;
+    let timer = null;
+
+    const load = (img) => {
+        if (img.dataset.src) {
+            img.src = img.dataset.src;
+            delete img.dataset.src;
+        }
+        return img.decode().catch(() => {});
+    };
+    const show = async (index) => {
+        wanted = (index + slides.length) % slides.length;
+        const next = wanted;
+        await load(slides[next]);
+        if (next !== wanted) return;
+        slides[current].classList.replace('opacity-100', 'opacity-0');
+        slides[next].classList.replace('opacity-0', 'opacity-100');
+        dots[current]?.setAttribute('aria-current', 'false');
+        dots[next]?.setAttribute('aria-current', 'true');
+        current = next;
+        schedule();
+    };
+    const schedule = () => {
+        clearTimeout(timer);
+        if (prefersReducedMotion || document.hidden) return;
+        timer = setTimeout(() => show(current + 1), 5500);
+    };
+
+    dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
+    document.addEventListener('visibilitychange', schedule);
+    schedule();
 }
 
 /* ------------------------------------------------------------------ */
@@ -82,82 +124,35 @@ const STATUS = {
 const fmt = (n, digits = 2) => Number(n).toLocaleString('hr-HR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 function explorer({ units, facades }) {
-    const areas = units.map((u) => u.area);
-    const areaBounds = areas.length ? [Math.floor(Math.min(...areas)), Math.ceil(Math.max(...areas))] : [0, 100];
-
-    const blank = () => ({ building: '', floor: '', rooms: [], status: [], areaMin: areaBounds[0], areaMax: areaBounds[1] });
-
     return {
         units,
         facades,
-        areaBounds,
-        filters: blank(),
         view: 'fasada',
-        filtersOpen: false,
         hover: null,
-        hoverRoom: null,
+        floorFocus: null,
         activeCode: null,
+        render: null,
 
         init() {
             this.readUrl();
-            this.$watch('filters', () => this.writeUrl(), { deep: true });
             this.$watch('view', () => this.writeUrl());
             this.$watch('activeCode', (code) => {
                 document.documentElement.classList.toggle('overflow-hidden', !!code);
-                this.hoverRoom = null;
+                this.render = null;
                 this.writeUrl();
             });
         },
 
-        /* --- opcije filtera --- */
-        get buildingOptions() {
-            const seen = new Map();
-            this.units.forEach((u) => seen.set(u.buildingId, { id: u.buildingId, name: u.building, short: u.building.split(' ').pop() }));
-            return [...seen.values()];
-        },
         get floorOptions() {
             const seen = new Map();
-            this.units.forEach((u) => seen.set(u.floorOrder, {
-                order: u.floorOrder,
-                label: u.floor,
-                short: /^\d/.test(u.floor) ? u.floor.match(/^\d+/)[0] + '.' : u.floor.charAt(0),
-            }));
+            this.units.forEach((u) => seen.set(u.floorOrder, { order: u.floorOrder, label: u.floor }));
             return [...seen.values()].sort((a, b) => a.order - b.order);
         },
-        get roomOptions() {
-            return [...new Set(this.units.map((u) => u.rooms).filter(Boolean))].sort((a, b) => a - b);
-        },
-        get statusOptions() {
-            return Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label }));
-        },
-
-        /* --- filtriranje --- */
-        matches(u) {
-            const f = this.filters;
-            return (f.building === '' || u.buildingId === f.building)
-                && (f.floor === '' || u.floorOrder === f.floor)
-                && (!f.rooms.length || f.rooms.includes(u.rooms))
-                && (!f.status.length || f.status.includes(u.status))
-                && u.area >= f.areaMin - 0.5 && u.area <= f.areaMax + 0.5;
-        },
-        get filtered() {
-            return this.units.filter((u) => this.matches(u));
-        },
-        get activeFilterCount() {
-            const f = this.filters;
-            return (f.building !== '') + (f.floor !== '') + (f.rooms.length > 0) + (f.status.length > 0)
-                + (f.areaMin !== this.areaBounds[0] || f.areaMax !== this.areaBounds[1]);
-        },
-        reset() {
-            this.filters = blank();
-        },
-        toggle(list, value) {
-            const i = list.indexOf(value);
-            i === -1 ? list.push(value) : list.splice(i, 1);
-        },
-        applyExternal(detail) {
-            this.filters = { ...blank(), ...detail };
+        /* Kartica etaže vodi na pročelje s tom etažom istaknutom. */
+        focusFloor(order) {
             this.view = 'fasada';
+            this.hover = null;
+            this.floorFocus = order;
         },
 
         /* --- fasada --- */
@@ -167,22 +162,25 @@ function explorer({ units, facades }) {
         get hoverUnit() {
             return this.hover ? this.unit(this.hover) : null;
         },
-        floorMatches(fl) {
-            return fl.units.some((code) => this.matches(this.unit(code) ?? {}));
+        floorActive(fl) {
+            return fl.units.includes(this.hover) || (this.floorFocus === fl.order);
+        },
+        floorDimmed(fl) {
+            return this.floorFocus !== null && this.floorFocus !== fl.order;
         },
         floorFill(fl) {
-            if (!this.floorMatches(fl)) return 'rgba(21,16,16,.62)';
-            if (fl.units.includes(this.hover)) return 'rgba(181,80,47,.55)';
+            if (this.floorDimmed(fl)) return 'rgba(21,16,16,.62)';
+            if (this.floorActive(fl)) return 'rgba(181,80,47,.55)';
             const u = this.unit(fl.units[0]);
             return u?.status === 'prodano' ? 'rgba(21,16,16,.35)' : 'rgba(181,80,47,0)';
         },
         floorStroke(fl) {
-            if (fl.units.includes(this.hover)) return '#F4EEE5';
-            return this.floorMatches(fl) ? 'rgba(244,238,229,.55)' : 'rgba(244,238,229,0)';
+            if (this.floorActive(fl)) return '#F4EEE5';
+            return this.floorDimmed(fl) ? 'rgba(244,238,229,0)' : 'rgba(244,238,229,.55)';
         },
         labelClass(fl) {
-            if (!this.floorMatches(fl)) return 'bg-soot/70 text-cream/50';
-            return fl.units.includes(this.hover) ? 'bg-cream text-soot scale-110' : 'bg-soot/85 text-cream';
+            if (this.floorDimmed(fl)) return 'bg-soot/70 text-cream/50';
+            return this.floorActive(fl) ? 'bg-cream text-soot scale-110' : 'bg-soot/85 text-cream';
         },
         dotClass(status, light = false) {
             const s = STATUS[status];
@@ -198,14 +196,6 @@ function explorer({ units, facades }) {
             const ys = points.map((p) => p[1]);
             return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
         },
-        pct(value) {
-            const [min, max] = this.areaBounds;
-            return max === min ? 0 : ((value - min) / (max - min)) * 100;
-        },
-        chip(on) {
-            return on ? 'border-cream bg-cream text-clay-dark' : 'border-cream/35 text-cream hover:border-cream';
-        },
-
         /* --- detalj stana --- */
         get active() {
             return this.activeCode ? this.unit(this.activeCode) : null;
@@ -217,9 +207,29 @@ function explorer({ units, facades }) {
             this.activeCode = null;
         },
         step(dir) {
-            const list = this.filtered.some((u) => u.code === this.activeCode) ? this.filtered : this.units;
+            const list = this.units;
             const i = list.findIndex((u) => u.code === this.activeCode);
             this.activeCode = list[(i + dir + list.length) % list.length].code;
+        },
+        /* --- prostorni prikazi interijera --- */
+        get currentRender() {
+            return this.render === null ? null : this.active?.interiors[this.render] ?? null;
+        },
+        showRender(index) {
+            this.render = index;
+            this.$nextTick(() => this.$root.querySelector('[x-ref="thumbs"] [class~="border-cream"]')?.scrollIntoView({ block: 'nearest', inline: 'center' }));
+        },
+        stepRender(dir) {
+            if (this.render === null) return;
+            const count = this.active.interiors.length;
+            this.showRender((this.render + dir + count) % count);
+        },
+        escape() {
+            if (this.render !== null) {
+                this.render = null;
+                return;
+            }
+            this.close();
         },
         facts(u) {
             return [
@@ -240,32 +250,16 @@ function explorer({ units, facades }) {
             requestAnimationFrame(() => document.getElementById('kontakt')?.scrollIntoView({ behavior: 'smooth' }));
         },
 
-        /* --- URL (?zgrada=…&kat=…&sobe=…&status=…&povrsina=…&prikaz=…&stan=…) --- */
+        /* --- URL (?prikaz=…&kat=…&stan=…) --- */
         readUrl() {
             const q = new URLSearchParams(window.location.search);
-            const building = this.buildingOptions.find((b) => b.short === q.get('zgrada'));
             const floor = this.floorOptions.find((f) => String(f.order) === q.get('kat'));
-            if (building) this.filters.building = building.id;
-            if (floor) this.filters.floor = floor.order;
-            if (q.get('sobe')) this.filters.rooms = q.get('sobe').split(',').map(Number).filter((n) => this.roomOptions.includes(n));
-            if (q.get('status')) this.filters.status = q.get('status').split(',').filter((s) => STATUS[s]);
-            if (q.get('povrsina')) {
-                const [min, max] = q.get('povrsina').split('-').map(Number);
-                if (!Number.isNaN(min)) this.filters.areaMin = clamp(min, ...this.areaBounds);
-                if (!Number.isNaN(max)) this.filters.areaMax = clamp(max, ...this.areaBounds);
-            }
+            if (floor) this.floorFocus = floor.order;
             if (q.get('prikaz') === 'popis') this.view = 'lista';
             if (q.get('stan')) this.open(q.get('stan'));
         },
         writeUrl() {
             const q = new URLSearchParams();
-            const f = this.filters;
-            const building = this.buildingOptions.find((b) => b.id === f.building);
-            if (building) q.set('zgrada', building.short);
-            if (f.floor !== '') q.set('kat', f.floor);
-            if (f.rooms.length) q.set('sobe', [...f.rooms].sort().join(','));
-            if (f.status.length) q.set('status', f.status.join(','));
-            if (f.areaMin !== this.areaBounds[0] || f.areaMax !== this.areaBounds[1]) q.set('povrsina', `${f.areaMin}-${f.areaMax}`);
             if (this.view === 'lista') q.set('prikaz', 'popis');
             if (this.activeCode) q.set('stan', this.activeCode);
             const qs = q.toString();
@@ -279,4 +273,5 @@ document.addEventListener('alpine:init', () => {
 });
 
 initHeader();
+initHeroSlides();
 initReveal();

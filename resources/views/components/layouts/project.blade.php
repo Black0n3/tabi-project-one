@@ -29,7 +29,7 @@
                 </a>
 
                 <nav class="hidden items-center gap-9 lg:flex" aria-label="Glavna navigacija">
-                    @foreach (['Stanovi' => '#stanovi', 'Projekt' => '#projekt', 'Galerija' => '#galerija', 'Lokacija' => '#lokacija', 'Gradnja' => '#gradnja'] as $label => $href)
+                    @foreach (['Stanovi' => '#stanovi', 'Projekt' => '#projekt', 'Galerija' => '#galerija', 'Gradnja' => '#gradnja', 'Lokacija' => '#lokacija'] as $label => $href)
                         <a href="{{ $href }}" class="eyebrow text-soot/70 transition hover:text-clay">{{ $label }}</a>
                     @endforeach
                     <a href="#kontakt" class="pl-btn bg-soot py-2.5 text-cream hover:bg-clay">Pošalji upit</a>
@@ -41,7 +41,7 @@
             </div>
 
             <div data-menu class="hidden border-t border-soot/10 bg-cream px-5 pb-8 pt-4 lg:hidden">
-                @foreach (['Stanovi' => '#stanovi', 'Projekt' => '#projekt', 'Galerija' => '#galerija', 'Lokacija' => '#lokacija', 'Gradnja' => '#gradnja', 'Kontakt' => '#kontakt'] as $label => $href)
+                @foreach (['Stanovi' => '#stanovi', 'Projekt' => '#projekt', 'Galerija' => '#galerija', 'Gradnja' => '#gradnja', 'Lokacija' => '#lokacija', 'Kontakt' => '#kontakt'] as $label => $href)
                     <a href="{{ $href }}" class="block border-b border-soot/10 py-4 font-display text-2xl font-light">{{ $label }}</a>
                 @endforeach
             </div>

@@ -72,9 +72,24 @@ class UnitSheetTest extends TestCase
         $this->assertSame(115.19, $data['total']);
         $this->assertSame(36.06, $data['yard']);
 
-        foreach (['facade', 'site', 'plan'] as $image) {
+        foreach (['facade', 'yardFacade', 'site', 'plan'] as $image) {
             $this->assertStringStartsWith('data:image/jpeg;base64,', $data[$image]['src'], $image);
         }
+    }
+
+    public function test_sheet_names_both_facades_and_states_ceiling_height_and_disclaimer(): void
+    {
+        $facade = UploadedFile::fake()->image('facade.png', 400, 400)->store('buildings/facades', 'public');
+        $unit = $this->makeUnit();
+        $unit->building->update(['facade_image' => $facade]);
+
+        $html = view('pdf.unit-sheet', (new UnitSheet($unit->fresh()))->data())->render();
+
+        $this->assertStringContainsString('ulično pročelje', $html);
+        $this->assertStringContainsString('dvorišno pročelje', $html);
+        $this->assertStringContainsString('Svijetla visina svih prostorija iznosi 2,7 m.', $html);
+        $this->assertStringContainsString('prije potpisivanja kupoprodajnog ugovora', $html);
+        $this->assertStringNotContainsString('sjever desno', $html);
     }
 
     public function test_admin_can_save_the_yard_area(): void

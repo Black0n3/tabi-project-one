@@ -46,6 +46,8 @@ say "Packing working tree + build output"
 tar -czf /tmp/p1-src.tar.gz \
   --exclude='./.git' --exclude='./.claude' --exclude='./vendor' --exclude='./node_modules' --exclude='./public/build' --exclude='./public/storage' --exclude='./public/hot' \
   --exclude='./database/*.sqlite' --exclude='./storage/fonts' \
+  --exclude='./bootstrap/cache/*.php' --exclude='./storage/app/public/*' --exclude='./storage/app/private/*' \
+  --exclude='./storage/framework/sessions/*' --exclude='./storage/framework/cache/data/*' \
   --exclude='./.env' --exclude='./storage/framework/views/*.php' \
   --exclude='./storage/logs/*' --exclude='./.phpunit.result.cache' \
   .

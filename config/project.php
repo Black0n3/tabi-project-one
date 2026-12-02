@@ -39,6 +39,14 @@ return [
 
     'hero' => [
         'image' => 'images/projekt/cover.webp',
+        // Vizualizacije eksterijera koje se izmjenjuju u pozadini, iza naslovne.
+        'slides' => [
+            'images/projekt/vis-ulica.webp',
+            'images/projekt/vis-vrt.webp',
+            'images/projekt/vis-lodje.webp',
+            'images/projekt/vis-stubiste.webp',
+            'images/projekt/vis-ulaz.webp',
+        ],
         'eyebrow' => 'Osijek · Plješevička ulica',
         'title' => ['Dvije kuće.', 'Šest domova.'],
         'lead' => 'Obiteljske zgrade s tri stana, terakota fasadom i ziđem od opeke — svaki stan sa svojim komadom vanjskog prostora.',
@@ -74,29 +82,58 @@ return [
 
     'location' => [
         'title' => 'Plješevička ulica, Osijek',
-        'text' => 'Zgrade stoje jedna uz drugu, svaka na svojoj čestici od 302 odnosno 306 m². Ispred zgrada je parkiralište za stanare, a prema stražnjoj strani dvorišta stanova u prizemlju i na prvom katu.',
+        'text' => 'Osnovna škola, vrtić, tramvajska stanica i trgovina udaljeni su od 200 do 400 metara.',
         'points' => [
-            ['label' => 'Čestica kbr. 11', 'value' => '302 m²'],
-            ['label' => 'Čestica kbr. 13', 'value' => '306 m²'],
-            ['label' => 'Parkiranje', 'value' => 'ispred zgrade, za stanare'],
-            ['label' => 'Spremište za otpad', 'value' => 'na čestici'],
+            ['label' => 'Udaljenost do osnovne škole', 'value' => '300 m'],
+            ['label' => 'Udaljenost do vrtića', 'value' => '400 m'],
+            ['label' => 'Udaljenost do stanice tramvaja', 'value' => '200 m'],
+            ['label' => 'Udaljenost do lokalne trgovine', 'value' => '400 m'],
+            ['label' => 'Izvadak iz zemljišne knjige', 'value' => 'na upit'],
+        ],
+    ],
+
+    /*
+     * Prostorni prikazi interijera: WebP slike u {path}/{oznaka stana}/, s umanjenima
+     * u podmapi thumbs/. Ime datoteke počinje kraticom prostorije (db-01, kup-a-02...),
+     * a redoslijed kratica ovdje je redoslijed prikaza. Stan bez mape nema gumb.
+     */
+    'interiors' => [
+        'path' => 'images/projekt/interijeri',
+        'rooms' => [
+            'db' => 'Dnevni boravak',
+            'log' => 'Lođa',
+            'gs' => 'Spavaća soba',
+            'ds' => 'Dječja soba',
+            'kup' => 'Kupaonica',
+            'hod' => 'Hodnik',
+            'ter' => 'Terasa',
         ],
     ],
 
     /*
      * A4 prezentacija stana (PDF). Situacija je isječak lista "Situacija i opis"; zone su
      * u % dimenzija te slike, po oznaci stana: sam stan (zgrada), dvorište i parkiralište.
-     * Sjever je na situaciji desno, a na tlocrtima gore.
+     * Dvorišno pročelje je vizualizacija iz vrta (zgrada 13 lijevo, 11 desno), sa zonom
+     * etaže po oznaci stana.
      */
     'sheet' => [
         'investor' => env('PROJECT_INVESTOR', 'TabarDI'),
         'subtitle' => ['Obiteljska', 'zgrada'],
-        'facade_side' => 'južno pročelje',
         'parking' => '1 PM',
+        'ceiling_height' => 'Svijetla visina svih prostorija iznosi 2,7 m.',
         'notes' => [
-            'Površine su neto površine prema idejnom rješenju (A-Z Arhitektura, listopad 2023.).',
-            'Svijetla visina stambenih etaža prema idejnom rješenju iznosi 270 cm.',
-            'Katalog stanova informativnog je karaktera i moguća su eventualna odstupanja.',
+            'Iskazane površine stanova informativnog su karaktera i moguća su manja odstupanja prije potpisivanja kupoprodajnog ugovora.',
+        ],
+        'yard_facade' => [
+            'image' => 'images/projekt/vis-stubiste.webp',
+            'units' => [
+                '1A' => [[49.6, 59.3], [95.8, 59.3], [95.8, 88], [49.6, 88]],
+                '2A' => [[49.6, 32.9], [89.4, 32.9], [89.4, 59.3], [49.6, 59.3]],
+                '3A' => [[49.6, 6.9], [85.7, 6.9], [85.7, 32.9], [49.6, 32.9]],
+                '1B' => [[4.1, 59.3], [49.6, 59.3], [49.6, 88], [4.1, 88]],
+                '2B' => [[9.9, 32.9], [49.6, 32.9], [49.6, 59.3], [9.9, 59.3]],
+                '3B' => [[13.6, 6.9], [49.6, 6.9], [49.6, 32.9], [13.6, 32.9]],
+            ],
         ],
         'site_plan' => [
             'image' => 'images/projekt/situacija.png',

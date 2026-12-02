@@ -1,5 +1,6 @@
 @php
     $hero = config('project.hero');
+    $slides = [$hero['image'], ...$hero['slides']];
     $story = config('project.story');
     $gallery = collect(config('project.gallery'))->map(fn ($g) => ['src' => asset($g['file']), 'caption' => $g['caption']])->values();
     $specs = config('project.specs');
@@ -15,11 +16,14 @@
 
 <x-layouts.project>
     {{-- ============================================================
-         HERO — render preko cijelog ekrana
+         HERO — vizualizacije eksterijera izmjenjuju se preko cijelog ekrana
          ============================================================ --}}
     <section id="top" class="relative flex min-h-[100svh] items-end overflow-hidden bg-soot">
-        <img src="{{ asset($hero['image']) }}" alt="Plješevička 11 i 13 — pogled s ulice" fetchpriority="high"
-            class="absolute inset-0 h-full w-full object-cover">
+        {{-- Sljedeće slike dobivaju src tek kad dođu na red (resources/js/project.js) --}}
+        @foreach ($slides as $i => $slide)
+            <img data-hero-slide @if ($i === 0) src="{{ asset($slide) }}" fetchpriority="high" alt="Plješevička 11 i 13 — vizualizacija zgrada" @else data-src="{{ asset($slide) }}" alt="" @endif
+                class="absolute inset-0 h-full w-full object-cover transition-opacity duration-[1600ms] ease-in-out {{ $i === 0 ? 'opacity-100' : 'opacity-0' }}">
+        @endforeach
 
         {{-- Svijetli vrh drži zaglavlje čitljivim, tamno dno naslov --}}
         <div class="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-cream/90 via-cream/50 to-transparent"></div>
@@ -38,41 +42,14 @@
                 </div>
             </div>
         </div>
-    </section>
 
-    {{-- ============================================================
-         PRIČA
-         ============================================================ --}}
-    <section id="projekt" class="relative bg-cream">
-        <div class="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
-            <div class="grid gap-12 lg:grid-cols-12">
-                <div class="lg:col-span-7" data-reveal>
-                    <p class="eyebrow text-clay">01 — {{ $story['eyebrow'] }}</p>
-                    <h2 class="mt-6 font-display text-4xl font-light leading-[1.05] tracking-tight text-balance sm:text-6xl">{{ $story['title'] }}</h2>
-                </div>
-                <div class="space-y-5 text-[16px] leading-[1.8] text-soot-600 lg:col-span-4 lg:col-start-9 lg:pt-14" data-reveal style="--reveal-delay:150ms">
-                    @foreach ($story['paragraphs'] as $p)
-                        <p>{{ $p }}</p>
-                    @endforeach
-                </div>
-            </div>
-
-            <dl class="mt-20 grid grid-cols-2 border-t border-soot/15 lg:grid-cols-4">
-                @foreach (config('project.facts') as $i => $fact)
-                    <div class="flex flex-col border-b border-soot/15 py-8 pr-6 lg:border-b-0 {{ $i > 0 ? 'lg:border-l lg:pl-8' : '' }} {{ $i % 2 === 1 ? 'border-l pl-6 lg:pl-8' : '' }}" data-reveal style="--reveal-delay: {{ $i * 90 }}ms">
-                        <dt class="order-2 eyebrow mt-3 text-soot/60">{{ $fact['label'] }}</dt>
-                        <dd class="font-display text-5xl font-light tracking-tight text-clay sm:text-6xl">{{ $fact['value'] }}</dd>
-                    </div>
-                @endforeach
-            </dl>
+        <div class="absolute inset-x-0 bottom-3 flex justify-center gap-1 sm:bottom-6">
+            @foreach ($slides as $i => $slide)
+                <button type="button" data-hero-dot class="group flex h-6 items-center px-1" aria-label="Fotografija {{ $i + 1 }}" aria-current="{{ $i === 0 ? 'true' : 'false' }}">
+                    <span class="block h-0.5 w-6 bg-cream/35 transition group-hover:bg-cream/70 group-aria-[current=true]:bg-cream sm:w-9"></span>
+                </button>
+            @endforeach
         </div>
-
-        <figure class="relative mx-auto max-w-[1440px] px-5 pb-24 sm:px-8 sm:pb-32 lg:px-12" data-reveal>
-            <div class="relative aspect-[16/9] overflow-hidden bg-sand">
-                <img src="{{ asset($story['image']) }}" alt="{{ $story['image_caption'] }}" loading="lazy" data-parallax class="absolute inset-0 h-[115%] w-full object-cover">
-            </div>
-            <figcaption class="eyebrow mt-4 flex justify-between text-soot/50"><span>{{ $story['image_caption'] }}</span><span>Vizualizacija</span></figcaption>
-        </figure>
     </section>
 
     {{-- ============================================================
@@ -83,7 +60,7 @@
             <div class="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 sm:py-28 lg:px-12">
                 <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between" data-reveal>
                     <div>
-                        <p class="eyebrow text-cream/70">02 — Etaže</p>
+                        <p class="eyebrow text-cream/70">01 — Etaže</p>
                         <h2 class="mt-6 max-w-3xl font-display text-4xl font-light leading-[1.05] tracking-tight text-balance sm:text-6xl">Svaki stan ima svoj komad <em class="italic">neba.</em></h2>
                     </div>
                     <p class="max-w-sm text-[15px] leading-relaxed text-cream/80">Jedan stan po etaži, u svakoj zgradi. Odaberite etažu i pogledajte stanove.</p>
@@ -92,7 +69,7 @@
                 <div class="mt-16 grid gap-px bg-cream/20 md:grid-cols-3">
                     @foreach ($levels as $i => $level)
                         <button type="button" class="group relative bg-clay text-left" data-reveal style="--reveal-delay: {{ $i * 120 }}ms"
-                            onclick="window.dispatchEvent(new CustomEvent('explorer-filter', { detail: { floor: {{ $level['order'] }} } })); document.getElementById('stanovi').scrollIntoView({ behavior: 'smooth' })">
+                            onclick="window.dispatchEvent(new CustomEvent('explorer-floor', { detail: { floor: {{ $level['order'] }} } })); document.getElementById('stanovi').scrollIntoView({ behavior: 'smooth' })">
                             <div class="relative aspect-[4/3] overflow-hidden">
                                 <img src="{{ asset($levelImages[$i] ?? $levelImages[0]) }}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition duration-[1.2s] ease-out group-hover:scale-105">
                                 <div class="absolute inset-0 bg-clay-dark/25 mix-blend-multiply"></div>
@@ -120,12 +97,14 @@
          ============================================================ --}}
     <section id="stanovi" class="scroll-mt-[72px] bg-soot text-cream"
         x-data="explorer({ units: @js($units), facades: @js($facades) })"
-        @explorer-filter.window="applyExternal($event.detail)"
-        @keydown.escape.window="close()">
+        @explorer-floor.window="focusFloor($event.detail.floor)"
+        @keydown.escape.window="escape()"
+        @keydown.arrow-right.window="stepRender(1)"
+        @keydown.arrow-left.window="stepRender(-1)">
         <div class="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 sm:py-28 lg:px-12">
             <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
                 <div data-reveal>
-                    <p class="eyebrow text-clay-light">03 — Stanovi</p>
+                    <p class="eyebrow text-clay-light">02 — Stanovi</p>
                     <h2 class="mt-6 font-display text-5xl font-light tracking-tight sm:text-7xl">Odaberite stan</h2>
                 </div>
                 <div class="flex flex-wrap items-center gap-x-8 gap-y-3" data-reveal>
@@ -135,91 +114,20 @@
                 </div>
             </div>
 
-            <div class="mt-14 grid gap-8 lg:grid-cols-12">
-                {{-- Filteri --}}
-                <aside class="lg:col-span-3">
-                    <button type="button" class="pl-btn w-full justify-between border border-cream/20 text-cream lg:hidden" @click="filtersOpen = !filtersOpen">
-                        <span>Filteri <span x-show="activeFilterCount" x-text="'(' + activeFilterCount + ')'"></span></span>
-                        <svg viewBox="0 0 20 20" fill="none" class="h-4 w-4 transition" :class="filtersOpen && 'rotate-180'"><path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="1.6"/></svg>
-                    </button>
-
-                    <div class="mt-3 bg-gradient-to-b from-clay to-clay-dark p-7 lg:sticky lg:top-24 lg:mt-0 lg:block" :class="filtersOpen ? 'block' : 'hidden'">
-                        <fieldset>
-                            <legend class="eyebrow text-cream/70">Zgrada</legend>
-                            <div class="mt-3 flex flex-wrap gap-2">
-                                <button type="button" class="pl-chip" :class="chip(filters.building === '')" @click="filters.building = ''">Sve</button>
-                                <template x-for="b in buildingOptions" :key="b.id">
-                                    <button type="button" class="pl-chip" :class="chip(filters.building === b.id)" @click="filters.building = b.id" x-text="b.short"></button>
-                                </template>
-                            </div>
-                        </fieldset>
-
-                        <fieldset class="mt-7">
-                            <legend class="eyebrow text-cream/70">Etaža</legend>
-                            <div class="mt-3 flex flex-wrap gap-2">
-                                <button type="button" class="pl-chip" :class="chip(filters.floor === '')" @click="filters.floor = ''">Sve</button>
-                                <template x-for="f in floorOptions" :key="f.order">
-                                    <button type="button" class="pl-chip" :class="chip(filters.floor === f.order)" @click="filters.floor = f.order" x-text="f.short" :title="f.label"></button>
-                                </template>
-                            </div>
-                        </fieldset>
-
-                        <fieldset class="mt-7">
-                            <legend class="eyebrow text-cream/70">Broj soba</legend>
-                            <div class="mt-3 flex flex-wrap gap-2">
-                                <template x-for="r in roomOptions" :key="r">
-                                    <button type="button" class="pl-chip" :class="chip(filters.rooms.includes(r))" @click="toggle(filters.rooms, r)" x-text="r"></button>
-                                </template>
-                            </div>
-                        </fieldset>
-
-                        <fieldset class="mt-7">
-                            <legend class="eyebrow flex w-full justify-between text-cream/70">
-                                <span>Površina</span>
-                                <span class="text-cream" x-text="filters.areaMin + ' – ' + filters.areaMax + ' m²'"></span>
-                            </legend>
-                            <div class="relative mt-5 h-5">
-                                <div class="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-cream/30"></div>
-                                <div class="absolute top-1/2 h-0.5 -translate-y-1/2 bg-cream" :style="`left:${pct(filters.areaMin)}%; right:${100 - pct(filters.areaMax)}%`"></div>
-                                <input type="range" class="range-dual absolute inset-0 w-full" :min="areaBounds[0]" :max="areaBounds[1]" step="1" x-model.number="filters.areaMin" @input="if (filters.areaMin > filters.areaMax) filters.areaMin = filters.areaMax" aria-label="Najmanja površina">
-                                <input type="range" class="range-dual absolute inset-0 w-full" :min="areaBounds[0]" :max="areaBounds[1]" step="1" x-model.number="filters.areaMax" @input="if (filters.areaMax < filters.areaMin) filters.areaMax = filters.areaMin" aria-label="Najveća površina">
-                            </div>
-                        </fieldset>
-
-                        <fieldset class="mt-7">
-                            <legend class="eyebrow text-cream/70">Raspoloživost</legend>
-                            <div class="mt-3 space-y-2.5">
-                                <template x-for="s in statusOptions" :key="s.value">
-                                    <label class="flex cursor-pointer items-center gap-3 font-mono text-[12px] uppercase tracking-[0.14em]">
-                                        <input type="checkbox" class="h-4 w-4 rounded-full border-cream/50 bg-transparent text-cream focus:ring-cream/50 focus:ring-offset-0" :value="s.value" x-model="filters.status">
-                                        <span x-text="s.label"></span>
-                                        <span class="ml-auto text-cream/60" x-text="units.filter(u => u.status === s.value).length"></span>
-                                    </label>
-                                </template>
-                            </div>
-                        </fieldset>
-
-                        <button type="button" class="pl-btn mt-8 w-full border border-cream/40 text-cream hover:bg-cream hover:text-clay-dark" @click="reset()" x-show="activeFilterCount" x-transition.opacity>Poništi sve filtere</button>
-                    </div>
-                </aside>
-
-                {{-- Rezultati --}}
-                <div class="lg:col-span-9">
-                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-cream/10 pb-5">
-                        <p class="eyebrow text-cream/60">
-                            Prikazano <span class="text-cream" x-text="filtered.length"></span> od <span x-text="units.length"></span> stanova
-                        </p>
+            <div class="mt-14">
+                <div>
+                    <div class="flex justify-end border-b border-cream/10 pb-5">
                         <div class="inline-flex rounded-full border border-cream/15 p-1" role="tablist" aria-label="Prikaz">
-                            <button type="button" role="tab" class="rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] transition" :class="view === 'fasada' ? 'bg-cream text-soot' : 'text-cream/70 hover:text-cream'" :aria-selected="view === 'fasada'" @click="view = 'fasada'">Fasada</button>
-                            <button type="button" role="tab" class="rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] transition" :class="view === 'lista' ? 'bg-cream text-soot' : 'text-cream/70 hover:text-cream'" :aria-selected="view === 'lista'" @click="view = 'lista'">Popis</button>
+                            <button type="button" role="tab" class="rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] transition" :class="view === 'fasada' ? 'bg-cream text-soot' : 'text-cream/70 hover:text-cream'" :aria-selected="view === 'fasada'" @click="view = 'fasada'">Pročelje</button>
+                            <button type="button" role="tab" class="rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] transition" :class="view === 'lista' ? 'bg-cream text-soot' : 'text-cream/70 hover:text-cream'" :aria-selected="view === 'lista'" @click="view = 'lista'">Tlocrti</button>
                         </div>
                     </div>
 
                     {{-- Fasada --}}
                     <div x-show="view === 'fasada'" class="pt-8">
-                        <div class="grid gap-8 xl:grid-cols-[1fr_15rem]">
+                        <div class="grid gap-8 lg:grid-cols-[1fr_15rem]">
                             <div>
-                                <div class="grid grid-cols-2 bg-sand" @mouseleave="hover = null">
+                                <div class="grid grid-cols-2 bg-sand" @mouseenter="floorFocus = null" @mouseleave="hover = null">
                                     <template x-for="facade in facades" :key="facade.id">
                                         <div class="relative">
                                             <img :src="facade.image" :alt="facade.name" class="block w-full select-none" draggable="false">
@@ -265,14 +173,14 @@
                             </div>
 
                             {{-- Popis etaža uz fasadu --}}
-                            <div class="hidden xl:block">
+                            <div class="grid grid-cols-3 gap-x-4 lg:block">
                                 <template x-for="f in [...floorOptions].reverse()" :key="'row' + f.order">
                                     <div class="border-b border-cream/10 py-4">
                                         <p class="eyebrow text-cream/50" x-text="f.label"></p>
                                         <div class="mt-2 flex flex-wrap gap-2">
                                             <template x-for="u in units.filter(u => u.floorOrder === f.order)" :key="'b' + u.code">
-                                                <button type="button" class="pl-chip gap-2 border-cream/15 text-cream hover:border-cream" :class="matches(u) ? '' : 'opacity-30'"
-                                                    @mouseenter="hover = u.code" @mouseleave="hover = null" @click="open(u.code)">
+                                                <button type="button" class="pl-chip gap-2 border-cream/15 text-cream hover:border-cream" :class="floorFocus === f.order && 'border-cream'"
+                                                    @mouseenter="floorFocus = null; hover = u.code" @mouseleave="hover = null" @click="open(u.code)">
                                                     <span class="h-1.5 w-1.5 rounded-full" :class="dotClass(u.status)"></span><span x-text="u.code"></span>
                                                 </button>
                                             </template>
@@ -286,7 +194,7 @@
                     {{-- Popis --}}
                     <div x-show="view === 'lista'" x-cloak class="pt-8">
                         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                            <template x-for="u in filtered" :key="'c' + u.code">
+                            <template x-for="u in units" :key="'c' + u.code">
                                 <div class="flex flex-col bg-cream text-soot">
                                 <button type="button" class="group flex flex-1 flex-col text-left transition hover:bg-cream-50" @click="open(u.code)">
                                     <div class="relative aspect-[4/3] overflow-hidden border-b border-soot/10 bg-white p-6">
@@ -310,10 +218,6 @@
                                 </div>
                             </template>
                         </div>
-                        <div x-show="!filtered.length" class="border border-cream/10 p-12 text-center">
-                            <p class="font-display text-2xl font-light">Nema stanova za odabrane filtere.</p>
-                            <button type="button" class="pl-btn mt-6 border border-cream/30 text-cream hover:border-cream" @click="reset()">Poništi filtere</button>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -324,7 +228,7 @@
             x-transition:enter="transition duration-300" x-transition:enter-start="opacity-0" x-transition:leave="transition duration-200" x-transition:leave-end="opacity-0"
             @click.self="close()" role="dialog" aria-modal="true" :aria-label="active ? 'Stan ' + active.code : ''">
             <template x-if="active">
-                <div class="relative flex max-h-full w-full max-w-6xl flex-col overflow-y-auto bg-cream text-soot lg:grid lg:grid-cols-[1.15fr_1fr] lg:overflow-hidden">
+                <div class="relative flex max-h-full w-full max-w-6xl flex-col overflow-y-auto bg-cream text-soot lg:grid lg:grid-cols-[1.15fr_1fr] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
                     {{-- Tlocrt s prostorijama --}}
                     <div class="sticky top-0 z-10 flex items-center justify-between border-b border-soot/10 bg-cream/95 px-5 py-3 backdrop-blur lg:hidden">
                         <p class="eyebrow text-soot" x-text="'Stan ' + active.code"></p>
@@ -334,26 +238,13 @@
                     </div>
 
                     <div class="relative bg-white p-6 sm:p-10 lg:overflow-y-auto">
-                        <p class="eyebrow text-soot/50">Tlocrt · prijeđite preko prostorije</p>
-                        <div class="relative mx-auto mt-4 w-fit" @mouseleave="hoverRoom = null">
-                            <img :src="active.plan" :alt="'Tlocrt stana ' + active.code" class="block max-h-[58vh] w-auto lg:max-h-[72vh]">
-                            <template x-for="r in active.interior.filter(r => r.points)" :key="'p' + r.id">
-                                <svg class="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-                                    <polygon :points="toPoints(r.points)" vector-effect="non-scaling-stroke" stroke-width="1.5"
-                                        class="pointer-events-auto cursor-pointer transition-all duration-200"
-                                        :fill="hoverRoom === r.id ? 'rgba(181,80,47,.42)' : 'rgba(181,80,47,.04)'"
-                                        :stroke="hoverRoom === r.id ? '#8C3A20' : 'rgba(181,80,47,.25)'"
-                                        @mouseenter="hoverRoom = r.id"></polygon>
-                                </svg>
-                            </template>
-                            <template x-for="r in active.interior.filter(r => r.points && hoverRoom === r.id)" :key="'t' + r.id">
-                                <span class="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap bg-soot px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-cream shadow-lg"
-                                    :style="`left:${centroid(r.points)[0]}%; top:${centroid(r.points)[1]}%`" x-text="r.name + (r.area ? ' · ' + area(r.area) + ' m²' : '')"></span>
-                            </template>
-                        </div>
+                        <p class="eyebrow text-soot/50">Tlocrt</p>
+                        <img :src="active.plan" :alt="'Tlocrt stana ' + active.code" class="mx-auto mt-4 block max-h-[58vh] w-auto max-w-full lg:max-h-[max(20rem,calc(100vh-19rem))]">
                         <div class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
+                            <button type="button" x-show="active.interiors.length" @click="showRender(0)" class="pl-btn bg-soot text-cream hover:bg-clay">
+                                Prostorni prikazi interijera <span class="text-cream/60" x-text="active.interiors.length"></span>
+                            </button>
                             <a :href="active.sheet" download class="eyebrow inline-flex items-center gap-2 border-b border-clay pb-1 text-clay hover:text-clay-dark">Preuzmi PDF prezentaciju ↓</a>
-                            <a :href="active.plan" target="_blank" rel="noopener" class="eyebrow inline-flex items-center gap-2 border-b border-soot/30 pb-1 text-soot/70 hover:text-clay">Otvori tlocrt u punoj veličini ↗</a>
                         </div>
                     </div>
 
@@ -386,7 +277,7 @@
                             <p class="eyebrow text-soot/50">Prostorije</p>
                             <ul class="mt-3 divide-y divide-soot/10 border-y border-soot/10 text-[14px]">
                                 <template x-for="r in active.interior" :key="'r' + r.id">
-                                    <li class="flex cursor-default justify-between gap-4 px-2 py-2.5 transition" :class="hoverRoom === r.id && 'bg-clay-soft'" @mouseenter="hoverRoom = r.id" @mouseleave="hoverRoom = null">
+                                    <li class="flex justify-between gap-4 px-2 py-2.5">
                                         <span x-text="r.name"></span><span class="tabular-nums text-soot/70" x-text="r.area ? area(r.area) + ' m²' : '—'"></span>
                                     </li>
                                 </template>
@@ -422,12 +313,72 @@
                 </div>
             </template>
         </div>
+        {{-- Prostorni prikazi interijera --}}
+        <div x-show="render !== null" x-cloak x-transition.opacity class="fixed inset-0 z-[60] flex flex-col bg-soot-900 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="Prostorni prikazi interijera">
+            <template x-if="currentRender">
+                <div class="flex min-h-0 flex-1 flex-col">
+                    <div class="flex items-center justify-between gap-4 text-cream">
+                        <p class="eyebrow"><span x-text="'Stan ' + active.code + ' · ' + currentRender.caption"></span><span class="ml-3 text-cream/50" x-text="(render + 1) + ' / ' + active.interiors.length"></span></p>
+                        <button type="button" @click="render = null" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-cream/20 hover:border-cream" aria-label="Zatvori prikaze">
+                            <svg viewBox="0 0 20 20" fill="none" class="h-5 w-5"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        </button>
+                    </div>
+                    <div class="relative flex min-h-0 flex-1 items-center justify-center py-4" @click.self="render = null">
+                        <img :src="currentRender.src" :alt="'Stan ' + active.code + ' — ' + currentRender.caption" class="max-h-full max-w-full object-contain">
+                        <button type="button" @click="stepRender(-1)" class="absolute left-0 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-cream/20 bg-soot-900/60 text-cream hover:border-cream" aria-label="Prethodni prikaz">←</button>
+                        <button type="button" @click="stepRender(1)" class="absolute right-0 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-cream/20 bg-soot-900/60 text-cream hover:border-cream" aria-label="Sljedeći prikaz">→</button>
+                    </div>
+                    <div class="no-scrollbar flex shrink-0 gap-2 overflow-x-auto" x-ref="thumbs">
+                        <template x-for="(image, i) in active.interiors" :key="image.src">
+                            <button type="button" @click="showRender(i)" class="shrink-0 border-2 transition" :class="render === i ? 'border-cream' : 'border-transparent opacity-50 hover:opacity-100'" :aria-label="image.caption + ' ' + (i + 1)">
+                                <img :src="image.thumb" alt="" loading="lazy" class="h-14 w-auto sm:h-16">
+                            </button>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </section>
+
+    {{-- ============================================================
+         PRIČA
+         ============================================================ --}}
+    <section id="projekt" class="relative bg-cream">
+        <div class="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
+            <div class="grid gap-12 lg:grid-cols-12">
+                <div class="lg:col-span-7" data-reveal>
+                    <p class="eyebrow text-clay">03 — {{ $story['eyebrow'] }}</p>
+                    <h2 class="mt-6 font-display text-4xl font-light leading-[1.05] tracking-tight text-balance sm:text-6xl">{{ $story['title'] }}</h2>
+                </div>
+                <div class="space-y-5 text-[16px] leading-[1.8] text-soot-600 lg:col-span-4 lg:col-start-9 lg:pt-14" data-reveal style="--reveal-delay:150ms">
+                    @foreach ($story['paragraphs'] as $p)
+                        <p>{{ $p }}</p>
+                    @endforeach
+                </div>
+            </div>
+
+            <dl class="mt-20 grid grid-cols-2 border-t border-soot/15 lg:grid-cols-4">
+                @foreach (config('project.facts') as $i => $fact)
+                    <div class="flex flex-col border-b border-soot/15 py-8 pr-6 lg:border-b-0 {{ $i > 0 ? 'lg:border-l lg:pl-8' : '' }} {{ $i % 2 === 1 ? 'border-l pl-6 lg:pl-8' : '' }}" data-reveal style="--reveal-delay: {{ $i * 90 }}ms">
+                        <dt class="order-2 eyebrow mt-3 text-soot/60">{{ $fact['label'] }}</dt>
+                        <dd class="font-display text-5xl font-light tracking-tight text-clay sm:text-6xl">{{ $fact['value'] }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+        </div>
+
+        <figure class="relative mx-auto max-w-[1440px] px-5 pb-24 sm:px-8 sm:pb-32 lg:px-12" data-reveal>
+            <div class="relative aspect-[16/9] overflow-hidden bg-sand">
+                <img src="{{ asset($story['image']) }}" alt="{{ $story['image_caption'] }}" loading="lazy" data-parallax class="absolute inset-0 h-[115%] w-full object-cover">
+            </div>
+            <figcaption class="eyebrow mt-4 flex justify-between text-soot/50"><span>{{ $story['image_caption'] }}</span><span>Vizualizacija</span></figcaption>
+        </figure>
     </section>
 
     {{-- ============================================================
          GALERIJA
          ============================================================ --}}
-    <section id="galerija" class="bg-cream" x-data="{ open: null, images: @js($gallery) }" @keydown.escape.window="open = null"
+    <section id="galerija" class="border-t border-soot/10 bg-cream" x-data="{ open: null, images: @js($gallery) }" @keydown.escape.window="open = null"
         @keydown.arrow-right.window="if (open !== null) open = (open + 1) % images.length"
         @keydown.arrow-left.window="if (open !== null) open = (open + images.length - 1) % images.length">
         <div class="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
@@ -477,41 +428,13 @@
     </section>
 
     {{-- ============================================================
-         LOKACIJA
-         ============================================================ --}}
-    <section id="lokacija" class="bg-sand">
-        <div class="mx-auto grid max-w-[1440px] gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-12 lg:px-12">
-            <div class="lg:col-span-5" data-reveal>
-                <p class="eyebrow text-clay">05 — Lokacija</p>
-                <h2 class="mt-6 font-display text-5xl font-light leading-[1.02] tracking-tight sm:text-6xl">{{ $location['title'] }}</h2>
-                <p class="mt-8 max-w-md text-[16px] leading-[1.8] text-soot-600">{{ $location['text'] }}</p>
-                <dl class="mt-10 border-t border-soot/15">
-                    @foreach ($location['points'] as $point)
-                        <div class="flex items-baseline justify-between gap-6 border-b border-soot/15 py-4">
-                            <dt class="eyebrow text-soot/60">{{ $point['label'] }}</dt>
-                            <dd class="text-right text-[15px] font-semibold">{{ $point['value'] }}</dd>
-                        </div>
-                    @endforeach
-                </dl>
-                <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode(config('project.map_query')) }}" target="_blank" rel="noopener" class="pl-btn mt-10 bg-soot text-cream hover:bg-clay">Otvori u kartama ↗</a>
-            </div>
-            <div class="lg:col-span-7" data-reveal style="--reveal-delay:150ms">
-                <div class="relative aspect-[4/3] overflow-hidden bg-sand-deep lg:aspect-auto lg:h-full lg:min-h-[520px]">
-                    <iframe src="https://maps.google.com/maps?q={{ urlencode(config('project.map_query')) }}&z=16&hl=hr&output=embed" title="Karta lokacije" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-                        class="absolute inset-0 h-full w-full border-0 [filter:grayscale(1)_sepia(.3)_contrast(.92)_brightness(1.02)]"></iframe>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    {{-- ============================================================
          GRADNJA — tehnički opis
          ============================================================ --}}
     <section id="gradnja" class="bg-soot-800 text-cream" x-data="{ index: 0, total: {{ count($specs) }}, go(dir) { const el = $refs.track; const card = el.querySelector('article'); el.scrollBy({ left: dir * (card.offsetWidth + 16), behavior: 'smooth' }); }, sync() { const el = $refs.track; const card = el.querySelector('article'); this.index = Math.round(el.scrollLeft / (card.offsetWidth + 16)); } }">
         <div class="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
             <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between" data-reveal>
                 <div>
-                    <p class="eyebrow text-clay-light">06 — Gradnja</p>
+                    <p class="eyebrow text-clay-light">05 — Gradnja</p>
                     <h2 class="mt-6 font-display text-5xl font-light leading-[1.02] tracking-tight sm:text-7xl">Tehnički opis</h2>
                     <p class="mt-6 max-w-lg text-[15px] leading-relaxed text-cream/70">Prema idejnom rješenju ({{ config('project.architect.name') }}, listopad 2023.). Detalji se mogu mijenjati sukladno daljnjoj projektnoj dokumentaciji.</p>
                 </div>
@@ -530,6 +453,34 @@
                         <p class="mt-4 text-[14px] leading-relaxed text-cream/70">{{ $spec['text'] }}</p>
                     </article>
                 @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- ============================================================
+         LOKACIJA
+         ============================================================ --}}
+    <section id="lokacija" class="bg-sand">
+        <div class="mx-auto grid max-w-[1440px] gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-12 lg:px-12">
+            <div class="lg:col-span-5" data-reveal>
+                <p class="eyebrow text-clay">06 — Lokacija</p>
+                <h2 class="mt-6 font-display text-5xl font-light leading-[1.02] tracking-tight sm:text-6xl">{{ $location['title'] }}</h2>
+                <p class="mt-8 max-w-md text-[16px] leading-[1.8] text-soot-600">{{ $location['text'] }}</p>
+                <dl class="mt-10 border-t border-soot/15">
+                    @foreach ($location['points'] as $point)
+                        <div class="flex items-baseline justify-between gap-6 border-b border-soot/15 py-4">
+                            <dt class="eyebrow text-soot/60">{{ $point['label'] }}</dt>
+                            <dd class="text-right text-[15px] font-semibold">{{ $point['value'] }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+                <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode(config('project.map_query')) }}" target="_blank" rel="noopener" class="pl-btn mt-10 bg-soot text-cream hover:bg-clay">Otvori u kartama ↗</a>
+            </div>
+            <div class="lg:col-span-7" data-reveal style="--reveal-delay:150ms">
+                <div class="relative aspect-[4/3] overflow-hidden bg-sand-deep lg:aspect-auto lg:h-full lg:min-h-[520px]">
+                    <iframe src="https://maps.google.com/maps?q={{ urlencode(config('project.map_query')) }}&z=16&hl=hr&output=embed" title="Karta lokacije" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                        class="absolute inset-0 h-full w-full border-0 [filter:grayscale(1)_sepia(.3)_contrast(.92)_brightness(1.02)]"></iframe>
+                </div>
             </div>
         </div>
     </section>

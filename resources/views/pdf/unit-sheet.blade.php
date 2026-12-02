@@ -47,26 +47,27 @@
         {!! collect($sheet['subtitle'])->map(fn ($line) => e(mb_strtoupper($line)))->implode('<br>') !!}
     </div>
 
-    @if ($facade)
-        <div class="heading" style="left: 22pt; top: 120pt;">Pozicija stana:</div>
-        <div class="right" style="left: 123pt; top: 122pt; width: 100pt;">{{ $sheet['facade_side'] }}</div>
-        <img src="{{ $facade['src'] }}" style="left: {{ round(122.5 - $facade['width'] / 2, 1) }}pt; top: 140pt; width: {{ $facade['width'] }}pt; height: {{ $facade['height'] }}pt;">
-    @endif
+    @foreach ([[$facade, 'ulično pročelje', 108], [$yardFacade, 'dvorišno pročelje', 243]] as [$view, $side, $top])
+        @if ($view)
+            <div class="heading" style="left: 22pt; top: {{ $top }}pt;">Pozicija stana:</div>
+            <div class="right" style="left: 123pt; top: {{ $top + 2 }}pt; width: 100pt;">{{ $side }}</div>
+            <img src="{{ $view['src'] }}" style="left: {{ round(122.5 - $view['width'] / 2, 1) }}pt; top: {{ $top + 17 }}pt; width: {{ $view['width'] }}pt; height: {{ $view['height'] }}pt;">
+        @endif
+    @endforeach
 
-    <div class="heading" style="left: 22pt; top: 356pt;">Pozicija stana:</div>
-    <div class="right" style="left: 123pt; top: 358pt; width: 100pt;">{{ $site ? 'situacija' : mb_strtolower((string) $floor) }}</div>
-    <div style="left: 22pt; top: 372pt; font-weight: bold;">Parkirališno mjesto:</div>
-    <div class="right" style="left: 123pt; top: 372pt; width: 100pt;">{{ $sheet['parking'] }}</div>
+    <div class="heading" style="left: 22pt; top: 389pt;">Pozicija stana:</div>
+    <div class="right" style="left: 123pt; top: 391pt; width: 100pt;">{{ $site ? 'situacija' : mb_strtolower((string) $floor) }}</div>
+    <div style="left: 22pt; top: 405pt; font-weight: bold;">Parkirališno mjesto:</div>
+    <div class="right" style="left: 123pt; top: 405pt; width: 100pt;">{{ $sheet['parking'] }}</div>
 
     @if ($site)
-        <img src="{{ $site['src'] }}" style="left: {{ round(122.5 - $site['width'] / 2, 1) }}pt; top: 394pt; width: {{ $site['width'] }}pt; height: {{ $site['height'] }}pt;">
+        <img src="{{ $site['src'] }}" style="left: {{ round(122.5 - $site['width'] / 2, 1) }}pt; top: 424pt; width: {{ $site['width'] }}pt; height: {{ $site['height'] }}pt;">
 
         @php($legend = array_filter(['stan' => 1, 'dvorište' => $siteHasYard ? 0.5 : null, 'parkiralište' => 0.28]))
         @foreach (array_keys($legend) as $i => $label)
-            <div class="key" style="left: {{ 22 + $i * 60 }}pt; top: 492pt; opacity: {{ $legend[$label] }};"></div>
-            <div class="muted" style="left: {{ 31 + $i * 60 }}pt; top: 490pt; font-size: 7pt;">{{ $label }}</div>
+            <div class="key" style="left: {{ 22 + $i * 60 }}pt; top: 522pt; opacity: {{ $legend[$label] }};"></div>
+            <div class="muted" style="left: {{ 31 + $i * 60 }}pt; top: 520pt; font-size: 7pt;">{{ $label }}</div>
         @endforeach
-        <div class="muted" style="left: 22pt; top: 505pt; font-size: 6.5pt;">Ulica je lijevo, sjever desno.</div>
     @endif
 
     <div style="left: 22pt; top: 566pt;">{{ $sheet['investor'] }}</div>
@@ -124,8 +125,9 @@
                 Ukupna površina dvorišta: {{ $m2($yard) }} m²<br>
             @endif
             @if ($unit->price)
-                Cijena: {{ number_format((float) $unit->price, 0, ',', '.') }} €
+                Cijena: {{ number_format((float) $unit->price, 0, ',', '.') }} €<br>
             @endif
+            {{ $sheet['ceiling_height'] }}
         </div>
     </div>
 

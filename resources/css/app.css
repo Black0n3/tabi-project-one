@@ -33,10 +33,6 @@
     .no-scrollbar { scrollbar-width: none; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
 
-    /* Dvostruki klizač površine: samo ručice primaju klik */
-    .range-dual { pointer-events: none; -webkit-appearance: none; appearance: none; background: transparent; }
-    .range-dual::-webkit-slider-thumb { pointer-events: auto; -webkit-appearance: none; height: 18px; width: 18px; border-radius: 9999px; background: #F4EEE5; border: 2px solid #1E1714; cursor: grab; }
-    .range-dual::-moz-range-thumb { pointer-events: auto; height: 14px; width: 14px; border-radius: 9999px; background: #F4EEE5; border: 2px solid #1E1714; cursor: grab; }
 }
 
 /* Pojavljivanje sekcija pri skrolanju (klasu dodaje resources/js/project.js).

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Building;
 use App\Models\Room;
 use App\Models\Unit;
 use GdImage;
@@ -10,7 +11,7 @@ use Illuminate\Support\Str;
 
 /**
  * Podaci i slike za A4 PDF prezentaciju stana (položeno, tri stupca): pozicija stana
- * (pročelje i situacija), tlocrt i tablica površina.
+ * (ulično i dvorišno pročelje, situacija), tlocrt i tablica površina.
  *
  * Zone se ucrtavaju u same slike (GD), pa PDF ne ovisi o tome što sve dompdf zna iscrtati.
  */
@@ -38,6 +39,7 @@ class UnitSheet
      *     yard: ?float,
      *     total: float,
      *     facade: ?array{src: string, width: float, height: float},
+     *     yardFacade: ?array{src: string, width: float, height: float},
      *     site: ?array{src: string, width: float, height: float},
      *     siteHasYard: bool,
      *     plan: ?array{src: string, width: float, height: float}
@@ -57,6 +59,7 @@ class UnitSheet
             'yard' => $this->unit->yard_area_m2 !== null ? (float) $this->unit->yard_area_m2 : null,
             'total' => round($interior + $exterior, 2),
             'facade' => $this->facade(),
+            'yardFacade' => $this->yardFacade(),
             'site' => $zones ? $this->sitePlan($zones) : null,
             'siteHasYard' => isset($zones['yard']),
             'plan' => $this->plan(),
@@ -93,23 +96,76 @@ class UnitSheet
     }
 
     /**
-     * Pročelje zgrade s istaknutom etažom stana.
+     * Ulično pročelje: sve zgrade jedna do druge, kao na stranici, s istaknutom etažom
+     * stana u njegovoj zgradi.
      *
      * @return ?array{src: string, width: float, height: float}
      */
     private function facade(): ?array
     {
-        $image = $this->load($this->publicDiskPath($this->unit->building->facade_image), 900, 900);
+        if (! $this->publicDiskPath($this->unit->building->facade_image)) {
+            return null;
+        }
+
+        $parts = [];
+
+        foreach (Building::query()->orderBy('name')->get() as $building) {
+            $part = $this->load($this->publicDiskPath($building->facade_image), 700, 700);
+
+            if (! $part) {
+                continue;
+            }
+
+            if ($building->is($this->unit->building) && $this->unit->floor?->polygon) {
+                $this->highlight($part, $this->unit->floor->polygon, opacity: 0.45, outline: 4);
+            }
+
+            $parts[] = $part;
+        }
+
+        return $parts ? $this->embed($this->sideBySide($parts), maxWidth: 201, maxHeight: 106) : null;
+    }
+
+    /**
+     * Dvorišno pročelje (vizualizacija iz vrta) s istaknutom etažom stana.
+     *
+     * @return ?array{src: string, width: float, height: float}
+     */
+    private function yardFacade(): ?array
+    {
+        $zone = config('project.sheet.yard_facade.units.'.$this->unit->code);
+
+        if (! $zone) {
+            return null;
+        }
+
+        $image = $this->load(public_path(config('project.sheet.yard_facade.image')), 1100, 1100);
 
         if (! $image) {
             return null;
         }
 
-        if ($this->unit->floor?->polygon) {
-            $this->highlight($image, $this->unit->floor->polygon, opacity: 0.45, outline: 4);
+        $this->highlight($image, $zone, opacity: 0.45, outline: 4);
+
+        return $this->embed($image, maxWidth: 201, maxHeight: 113);
+    }
+
+    /**
+     * @param  non-empty-list<GdImage>  $images
+     */
+    private function sideBySide(array $images): GdImage
+    {
+        $height = min(array_map('imagesy', $images));
+        $widths = array_map(fn (GdImage $image) => (int) round(imagesx($image) * $height / imagesy($image)), $images);
+        $canvas = imagecreatetruecolor(array_sum($widths), $height);
+        $left = 0;
+
+        foreach ($images as $i => $image) {
+            imagecopyresampled($canvas, $image, $left, 0, 0, 0, $widths[$i], $height, imagesx($image), imagesy($image));
+            $left += $widths[$i];
         }
 
-        return $this->embed($image, maxWidth: 201, maxHeight: 196);
+        return $canvas;
     }
 
     /**

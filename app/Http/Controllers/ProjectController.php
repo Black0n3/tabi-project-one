@@ -8,7 +8,9 @@ use App\Models\Floor;
 use App\Models\Room;
 use App\Models\Unit;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -67,13 +69,36 @@ class ProjectController extends Controller
                 'id' => $room->id,
                 'name' => $room->name,
                 'area' => $room->area_m2 !== null ? (float) $room->area_m2 : null,
-                'points' => $room->polygon,
             ])->values(),
             'exterior' => $rooms->where('is_outdoor', true)->map(fn (Room $room) => [
                 'name' => $room->name,
                 'area' => $room->area_m2 !== null ? (float) $room->area_m2 : null,
             ])->values(),
+            'interiors' => $this->interiorsPayload($unit->code),
         ];
+    }
+
+    /**
+     * Prostorni prikazi interijera stana, poredani po prostorijama kako su navedene u configu.
+     *
+     * @return list<array{src: string, thumb: string, caption: string}>
+     */
+    protected function interiorsPayload(string $code): array
+    {
+        $folder = config('project.interiors.path').'/'.$code;
+        $rooms = config('project.interiors.rooms');
+        $order = array_flip(array_keys($rooms));
+
+        return collect(File::glob(public_path($folder.'/*.webp')))
+            ->map(fn (string $file) => basename($file))
+            ->sortBy(fn (string $name) => sprintf('%02d-%s', $order[Str::before($name, '-')] ?? 99, $name))
+            ->map(fn (string $name) => [
+                'src' => asset($folder.'/'.$name),
+                'thumb' => asset($folder.'/thumbs/'.$name),
+                'caption' => $rooms[Str::before($name, '-')] ?? 'Interijer',
+            ])
+            ->values()
+            ->all();
     }
 
     /**

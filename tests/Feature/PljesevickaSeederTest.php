@@ -81,7 +81,7 @@ class PljesevickaSeederTest extends TestCase
         foreach (Unit::all() as $unit) {
             $data = (new UnitSheet($unit))->data();
 
-            foreach (['facade', 'site', 'plan'] as $image) {
+            foreach (['facade', 'yardFacade', 'site', 'plan'] as $image) {
                 $this->assertNotNull($data[$image], "Stan {$unit->code}: nedostaje slika {$image}");
             }
         }
@@ -91,9 +91,31 @@ class PljesevickaSeederTest extends TestCase
     {
         $this->assertFileExists(public_path(config('project.hero.image')));
 
+        foreach (config('project.hero.slides') as $slide) {
+            $this->assertFileExists(public_path($slide));
+        }
+
         foreach (config('project.gallery') as $item) {
             $this->assertFileExists(public_path($item['file']));
         }
+    }
+
+    public function test_interior_views_are_offered_only_for_units_that_have_them(): void
+    {
+        $this->get('/')->assertViewHas('units', function ($units) {
+            $views = $units->keyBy('code')->map(fn (array $unit) => $unit['interiors']);
+
+            foreach ($views->flatten(1) as $view) {
+                $this->assertFileExists(public_path(parse_url($view['src'], PHP_URL_PATH)));
+                $this->assertFileExists(public_path(parse_url($view['thumb'], PHP_URL_PATH)));
+            }
+
+            $this->assertSame(['1A' => 14, '1B' => 0, '2A' => 26, '2B' => 0, '3A' => 24, '3B' => 0], $views->map(fn (array $list) => count($list))->sortKeys()->all());
+            $this->assertSame('Dnevni boravak', $views['2A'][0]['caption']);
+            $this->assertSame('Terasa', $views['2A'][25]['caption']);
+
+            return true;
+        });
     }
 
     public function test_project_page_shows_all_six_units(): void
