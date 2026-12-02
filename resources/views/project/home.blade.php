@@ -15,53 +15,26 @@
 
 <x-layouts.project>
     {{-- ============================================================
-         HERO — "11 · 13": render se otkriva kroz brojeve, pa kroz točku
+         HERO — render preko cijelog ekrana
          ============================================================ --}}
-    <section id="top" data-hero class="relative h-[230vh] motion-reduce:h-screen">
-        <div class="sticky top-0 h-screen overflow-hidden bg-cream">
-            <img src="{{ asset($hero['image']) }}" alt="Plješevička 11 i 13 — pogled s ulice" data-hero-image
-                class="absolute inset-0 h-full w-full object-cover" style="transform: scale(1.12)">
+    <section id="top" class="relative flex min-h-[100svh] items-end overflow-hidden bg-soot">
+        <img src="{{ asset($hero['image']) }}" alt="Plješevička 11 i 13 — pogled s ulice" fetchpriority="high"
+            class="absolute inset-0 h-full w-full object-cover">
 
-            <div data-hero-scrim class="absolute inset-0 bg-gradient-to-t from-soot-900/85 via-soot-900/30 to-soot-900/10 opacity-0"></div>
+        {{-- Svijetli vrh drži zaglavlje čitljivim, tamno dno naslov --}}
+        <div class="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-cream/90 via-cream/50 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-soot-900/90 via-soot-900/35 via-45% to-transparent"></div>
 
-            {{-- Maska: krem ploha s izrezanim "11 ● 13" --}}
-            <div data-hero-mask class="absolute inset-0 origin-center will-change-transform motion-reduce:hidden">
-                <svg data-hero-svg class="h-full w-full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                    <defs>
-                        <mask id="hero-cutout" maskUnits="userSpaceOnUse" x="-6000" y="-6000" width="13600" height="12900">
-                            <rect x="-6000" y="-6000" width="13600" height="12900" fill="#fff" />
-                            <text data-hero-a x="700" y="455" text-anchor="end" dominant-baseline="central" font-family="Fraunces, serif" font-weight="500" font-size="470" letter-spacing="-18">11</text>
-                            <circle data-hero-dot cx="800" cy="470" r="62" fill="#000" />
-                            <text data-hero-b x="902" y="455" text-anchor="start" dominant-baseline="central" font-family="Fraunces, serif" font-weight="500" font-size="470" letter-spacing="-18">13</text>
-                        </mask>
-                    </defs>
-                    <rect x="-6000" y="-6000" width="13600" height="12900" fill="#F4EEE5" mask="url(#hero-cutout)" />
-                </svg>
-            </div>
-
-            {{-- Početni natpisi (na kremi) --}}
-            <div data-hero-intro class="pointer-events-none absolute inset-x-0 bottom-0 motion-reduce:hidden">
-                <div class="mx-auto flex max-w-[1440px] items-end justify-between gap-6 px-5 pb-8 sm:px-8 lg:px-12">
-                    <p class="eyebrow text-soot/70">{{ $hero['eyebrow'] }}</p>
-                    <p class="eyebrow hidden text-soot/70 sm:block">Obiteljske zgrade · 6 stanova</p>
-                    <p class="eyebrow flex items-center gap-2 text-soot/70">Skrolajte <span class="inline-block h-6 w-px animate-pulse bg-soot/50"></span></p>
-                </div>
-            </div>
-
-            {{-- Završni naslov (na renderu) --}}
-            <div data-hero-final class="absolute inset-0 flex items-end opacity-0 motion-reduce:opacity-100">
-                <div class="mx-auto w-full max-w-[1440px] px-5 pb-14 sm:px-8 sm:pb-20 lg:px-12">
-                    <p class="eyebrow text-cream/80">{{ $hero['eyebrow'] }}</p>
-                    <h1 class="mt-5 font-display text-[13vw] font-light leading-[0.92] tracking-tight text-cream sm:text-7xl lg:text-[7.5rem]">
-                        {{ $hero['title'][0] }}<br><em class="font-light italic text-clay-soft">{{ $hero['title'][1] }}</em>
-                    </h1>
-                    <div class="mt-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-                        <p class="max-w-md text-[15px] leading-relaxed text-cream/85">{{ $hero['lead'] }}</p>
-                        <div class="flex gap-3">
-                            <a href="#stanovi" class="pl-btn bg-cream text-soot hover:bg-clay hover:text-cream">Odaberite stan</a>
-                            <a href="#galerija" class="pl-btn border border-cream/40 text-cream hover:border-cream">Galerija</a>
-                        </div>
-                    </div>
+        <div class="relative mx-auto w-full max-w-[1440px] px-5 pb-14 pt-32 sm:px-8 sm:pb-20 lg:px-12">
+            <p class="eyebrow text-cream/80 hero-in">{{ $hero['eyebrow'] }} · Obiteljske zgrade · {{ $units->count() }} stanova</p>
+            <h1 class="mt-5 font-display text-[13vw] font-light leading-[0.92] tracking-tight text-cream sm:text-7xl lg:text-[7.5rem] hero-in" style="--reveal-delay: 100ms">
+                {{ $hero['title'][0] }}<br><em class="font-light italic text-clay-soft">{{ $hero['title'][1] }}</em>
+            </h1>
+            <div class="mt-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between hero-in" style="--reveal-delay: 200ms">
+                <p class="max-w-md text-[15px] leading-relaxed text-cream/85">{{ $hero['lead'] }}</p>
+                <div class="flex gap-3">
+                    <a href="#stanovi" class="pl-btn bg-cream text-soot hover:bg-clay hover:text-cream">Odaberite stan</a>
+                    <a href="#galerija" class="pl-btn border border-cream/40 text-cream hover:border-cream">Galerija</a>
                 </div>
             </div>
         </div>
@@ -314,7 +287,8 @@
                     <div x-show="view === 'lista'" x-cloak class="pt-8">
                         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             <template x-for="u in filtered" :key="'c' + u.code">
-                                <button type="button" class="group flex flex-col bg-cream text-left text-soot transition hover:bg-cream-50" @click="open(u.code)">
+                                <div class="flex flex-col bg-cream text-soot">
+                                <button type="button" class="group flex flex-1 flex-col text-left transition hover:bg-cream-50" @click="open(u.code)">
                                     <div class="relative aspect-[4/3] overflow-hidden border-b border-soot/10 bg-white p-6">
                                         <img :src="u.plan" :alt="'Tlocrt stana ' + u.code" loading="lazy" class="h-full w-full object-contain transition duration-700 group-hover:scale-[1.04]">
                                     </div>
@@ -330,6 +304,10 @@
                                         </div>
                                     </div>
                                 </button>
+                                <a :href="u.sheet" download class="flex items-center justify-between border-t border-soot/10 px-6 py-4 font-mono text-[11px] uppercase tracking-[0.16em] text-soot/70 transition hover:bg-soot hover:text-cream" :aria-label="'Preuzmi PDF prezentaciju stana ' + u.code">
+                                    <span>Preuzmi PDF prezentaciju</span><span aria-hidden="true">↓</span>
+                                </a>
+                                </div>
                             </template>
                         </div>
                         <div x-show="!filtered.length" class="border border-cream/10 p-12 text-center">
@@ -373,7 +351,10 @@
                                     :style="`left:${centroid(r.points)[0]}%; top:${centroid(r.points)[1]}%`" x-text="r.name + (r.area ? ' · ' + area(r.area) + ' m²' : '')"></span>
                             </template>
                         </div>
-                        <a :href="active.plan" target="_blank" rel="noopener" class="eyebrow mt-6 inline-flex items-center gap-2 border-b border-soot/30 pb-1 text-soot/70 hover:text-clay">Otvori tlocrt u punoj veličini ↗</a>
+                        <div class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
+                            <a :href="active.sheet" download class="eyebrow inline-flex items-center gap-2 border-b border-clay pb-1 text-clay hover:text-clay-dark">Preuzmi PDF prezentaciju ↓</a>
+                            <a :href="active.plan" target="_blank" rel="noopener" class="eyebrow inline-flex items-center gap-2 border-b border-soot/30 pb-1 text-soot/70 hover:text-clay">Otvori tlocrt u punoj veličini ↗</a>
+                        </div>
                     </div>
 
                     {{-- Podaci --}}
@@ -418,15 +399,20 @@
                                         <template x-for="r in active.exterior" :key="r.name">
                                             <li class="flex justify-between gap-4 px-2 py-2.5"><span x-text="r.name"></span><span class="tabular-nums text-soot/70" x-text="r.area ? area(r.area) + ' m²' : '—'"></span></li>
                                         </template>
+                                        <li class="flex justify-between gap-4 px-2 py-2.5" x-show="active.yard"><span>Privatno dvorište</span><span class="tabular-nums text-soot/70" x-text="active.yard ? area(active.yard) + ' m²' : ''"></span></li>
                                     </ul>
                                 </div>
                             </template>
                         </div>
 
-                        <div class="mt-auto flex flex-col gap-3 pt-10 sm:flex-row sm:items-center">
+                        <div class="mt-auto flex flex-col gap-3 pt-10 sm:flex-row sm:flex-wrap sm:items-center">
                             <button type="button" class="pl-btn bg-clay text-cream hover:bg-soot disabled:cursor-not-allowed disabled:opacity-40" :disabled="active.status === 'prodano'" @click="inquire(active.code)">
                                 <span x-text="active.status === 'prodano' ? 'Stan je prodan' : 'Pošalji upit za stan ' + active.code"></span>
                             </button>
+                            <a :href="active.sheet" download class="pl-btn gap-2 border border-soot/30 text-soot hover:border-soot hover:bg-soot hover:text-cream">
+                                <svg viewBox="0 0 20 20" fill="none" class="h-4 w-4" aria-hidden="true"><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 17h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                Preuzmi PDF
+                            </a>
                             <div class="flex gap-2 sm:ml-auto">
                                 <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full border border-soot/20 hover:border-soot" @click="step(-1)" aria-label="Prethodni stan">←</button>
                                 <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full border border-soot/20 hover:border-soot" @click="step(1)" aria-label="Sljedeći stan">→</button>

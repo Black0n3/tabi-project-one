@@ -21,6 +21,8 @@
             </h2>
             <p class="text-sm text-ink-soft">
                 {{ $unit->type->label() }} &middot; {{ $unit->area_m2 }} m²
+                @if ($unit->yard_area_m2) &middot; dvorište {{ $unit->yard_area_m2 }} m² @endif
+                &middot; <a href="{{ route('units.sheet', $unit) }}" class="underline">PDF prezentacija</a>
                 @if ($unit->room_count) &middot; {{ trans_choice('{1}:count soba|[2,4]:count sobe|[5,*]:count soba', $unit->room_count, ['count' => $unit->room_count]) }} @endif
                 &middot; {{ $unit->floor?->label ?? __('bez kata') }}
                 @if ($unit->price) &middot; {{ number_format((float) $unit->price, 0, ',', '.') }} € @endif

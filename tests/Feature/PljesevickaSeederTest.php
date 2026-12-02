@@ -7,6 +7,7 @@ use App\Models\Floor;
 use App\Models\Room;
 use App\Models\Unit;
 use App\Models\User;
+use App\Support\UnitSheet;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -67,6 +68,22 @@ class PljesevickaSeederTest extends TestCase
 
             $drawn = $unit->rooms->filter(fn (Room $r) => ! empty($r->polygon));
             $this->assertGreaterThanOrEqual(6, $drawn->count(), "Stan {$unit->code} nema ucrtane prostorije");
+        }
+    }
+
+    public function test_every_unit_presentation_has_its_images_and_yard(): void
+    {
+        $this->assertSame(
+            ['1A' => '28.89', '1B' => '28.89', '2A' => '36.06', '2B' => '36.06', '3A' => null, '3B' => null],
+            Unit::orderBy('code')->pluck('yard_area_m2', 'code')->all()
+        );
+
+        foreach (Unit::all() as $unit) {
+            $data = (new UnitSheet($unit))->data();
+
+            foreach (['facade', 'site', 'plan'] as $image) {
+                $this->assertNotNull($data[$image], "Stan {$unit->code}: nedostaje slika {$image}");
+            }
         }
     }
 

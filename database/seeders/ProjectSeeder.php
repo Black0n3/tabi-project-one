@@ -34,7 +34,7 @@ class ProjectSeeder extends Seeder
     protected array $levels = [
         'pri' => [
             'floor' => 'Prizemlje', 'order' => 0, 'number' => 1, 'facade' => 'Prizemlje',
-            'area' => 64.39, 'room_count' => 2,
+            'area' => 64.39, 'yard' => 28.89, 'room_count' => 2,
             'description' => 'Stan u prizemlju s dnevnim boravkom, kuhinjom i blagovanjem u jednom prostoru, spavaćom sobom i kupaonicom. Iz dnevnog boravka izlazi se na terasu i u privatno dvorište.',
             'rooms' => [
                 '1' => ['Ulaz', 4.66],
@@ -51,7 +51,7 @@ class ProjectSeeder extends Seeder
         ],
         'k1' => [
             'floor' => '1. kat', 'order' => 1, 'number' => 2, 'facade' => 'I. kat',
-            'area' => 97.46, 'room_count' => 4,
+            'area' => 97.46, 'yard' => 36.06, 'room_count' => 4,
             'description' => 'Četverosobni stan na 1. katu s dnevnim boravkom i kuhinjom, spavaćom sobom, dvjema dječjim sobama i dvjema kupaonicama. Uz stan idu natkrivena lođa, terasa i vrtna terasa, a vanjskim stubištem se silazi u dvorište.',
             'rooms' => [
                 '1' => ['Hodnik', 9.94],
@@ -71,7 +71,7 @@ class ProjectSeeder extends Seeder
         ],
         'k2' => [
             'floor' => '2. kat', 'order' => 2, 'number' => 3, 'facade' => 'II. kat',
-            'area' => 87.22, 'room_count' => 3,
+            'area' => 87.22, 'yard' => null, 'room_count' => 3,
             'description' => 'Trosoban stan na 2. katu s dnevnim boravkom i kuhinjom, spavaćom sobom, dječjom sobom i dvjema kupaonicama. Uz stan idu natkrivena lođa prema ulici i terasa.',
             'rooms' => [
                 '1' => ['Hodnik', 9.18],
@@ -130,6 +130,7 @@ class ProjectSeeder extends Seeder
             'code' => $code,
             'type' => UnitType::Stan,
             'area_m2' => $level['area'],
+            'yard_area_m2' => $level['yard'],
             'room_count' => $level['room_count'],
             'status' => UnitStatus::Dostupno,
             'description' => $level['description'],

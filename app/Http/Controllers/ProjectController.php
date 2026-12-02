@@ -56,6 +56,8 @@ class ProjectController extends Controller
             'roomLabel' => $unit->roomLabel(),
             'area' => (float) $unit->area_m2,
             'outdoor' => round($unit->outdoorArea(), 2),
+            'yard' => $unit->yard_area_m2 !== null ? (float) $unit->yard_area_m2 : null,
+            'sheet' => route('units.sheet', $unit),
             'price' => $unit->price !== null ? (float) $unit->price : null,
             'status' => $unit->status->value,
             'statusLabel' => $unit->status->label(),

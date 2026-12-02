@@ -1,5 +1,5 @@
 /**
- * Javna stranica projekta: hero s maskom "11 · 13", zaglavlje, pojavljivanje
+ * Javna stranica projekta: zaglavlje, pojavljivanje
  * sekcija i Alpine komponenta za odabir stanova (fasada / popis / detalj).
  *
  * Alpine dolazi s Livewireom (obrazac za upit je Livewire komponenta), pa se
@@ -8,98 +8,6 @@
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
-const easeInCubic = (t) => t * t * t;
-
-/* ------------------------------------------------------------------ */
-/* Hero: krem ploha s izrezanim brojevima raste dok render ne ispuni ekran */
-/* ------------------------------------------------------------------ */
-function initHero() {
-    const hero = document.querySelector('[data-hero]');
-    if (!hero) return;
-
-    const mask = hero.querySelector('[data-hero-mask]');
-    const image = hero.querySelector('[data-hero-image]');
-    const scrim = hero.querySelector('[data-hero-scrim]');
-    const intro = hero.querySelector('[data-hero-intro]');
-    const final = hero.querySelector('[data-hero-final]');
-
-    if (prefersReducedMotion) {
-        image.style.transform = 'none';
-        scrim.style.opacity = 1;
-        return;
-    }
-
-    const svg = hero.querySelector('[data-hero-svg]');
-    const textA = hero.querySelector('[data-hero-a]');
-    const textB = hero.querySelector('[data-hero-b]');
-    const dot = hero.querySelector('[data-hero-dot]');
-
-    // Široko: "11 ● 13" u retku (viewBox 1600x900). Usko (mobitel): "11" iznad "13", točka između.
-    const layouts = {
-        wide: { w: 1600, h: 900, dot: [800, 470], a: { x: 700, y: 455, anchor: 'end' }, b: { x: 902, y: 455, anchor: 'start' } },
-        tall: { w: 900, h: 1400, dot: [450, 700], a: { x: 450, y: 445, anchor: 'middle' }, b: { x: 450, y: 955, anchor: 'middle' } },
-    };
-    const R = 62;
-
-    // Koliko treba povećati krug "●" da prekrije cijeli ekran?
-    let maxScale = 30;
-    const measure = () => {
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-        const l = vw / vh < 0.85 ? layouts.tall : layouts.wide;
-
-        svg.setAttribute('viewBox', `0 0 ${l.w} ${l.h}`);
-        for (const [el, pos] of [[textA, l.a], [textB, l.b]]) {
-            el.setAttribute('x', pos.x);
-            el.setAttribute('y', pos.y);
-            el.setAttribute('text-anchor', pos.anchor);
-        }
-        dot.setAttribute('cx', l.dot[0]);
-        dot.setAttribute('cy', l.dot[1]);
-
-        const unit = Math.min(vw / l.w, vh / l.h);
-        const radius = R * unit;
-        const cx = vw / 2 + (l.dot[0] - l.w / 2) * unit;
-        const cy = vh / 2 + (l.dot[1] - l.h / 2) * unit;
-        const far = Math.max(Math.hypot(cx, cy), Math.hypot(vw - cx, vh - cy));
-        maxScale = (far / radius) * 1.08;
-        mask.style.transformOrigin = `${cx}px ${cy}px`;
-    };
-
-    let ticking = false;
-    const update = () => {
-        ticking = false;
-        const total = hero.offsetHeight - window.innerHeight;
-        const p = clamp((window.scrollY - hero.offsetTop) / total);
-
-        const grow = clamp((p - 0.04) / 0.62);
-        const scale = 1 + (maxScale - 1) * easeInCubic(grow);
-        mask.style.transform = `scale(${scale})`;
-        mask.style.opacity = String(1 - clamp((p - 0.6) / 0.08));
-        mask.style.visibility = p > 0.7 ? 'hidden' : 'visible';
-
-        image.style.transform = `scale(${1.12 - 0.12 * clamp(p / 0.7)})`;
-        intro.style.opacity = String(1 - clamp(p / 0.12));
-        scrim.style.opacity = String(clamp((p - 0.55) / 0.25));
-        final.style.opacity = String(clamp((p - 0.68) / 0.2));
-        final.style.transform = `translateY(${(1 - clamp((p - 0.68) / 0.2)) * 30}px)`;
-        final.style.pointerEvents = p > 0.75 ? 'auto' : 'none';
-    };
-
-    const onScroll = () => {
-        if (!ticking) {
-            ticking = true;
-            requestAnimationFrame(update);
-        }
-    };
-
-    measure();
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', () => { measure(); update(); });
-    // Fraunces se učitava asinkrono -- maska se iscrta ponovno kad font stigne.
-    document.fonts?.ready.then(update);
-}
 
 /* ------------------------------------------------------------------ */
 /* Zaglavlje + mobilni izbornik                                        */
@@ -371,5 +279,4 @@ document.addEventListener('alpine:init', () => {
 });
 
 initHeader();
-initHero();
 initReveal();

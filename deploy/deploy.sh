@@ -45,7 +45,7 @@ npm run build
 say "Packing working tree + build output"
 tar -czf /tmp/p1-src.tar.gz \
   --exclude='./.git' --exclude='./.claude' --exclude='./vendor' --exclude='./node_modules' --exclude='./public/build' --exclude='./public/storage' --exclude='./public/hot' \
-  --exclude='./database/*.sqlite' \
+  --exclude='./database/*.sqlite' --exclude='./storage/fonts' \
   --exclude='./.env' --exclude='./storage/framework/views/*.php' \
   --exclude='./storage/logs/*' --exclude='./.phpunit.result.cache' \
   .

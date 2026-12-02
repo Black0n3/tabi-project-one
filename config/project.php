@@ -83,6 +83,56 @@ return [
         ],
     ],
 
+    /*
+     * A4 prezentacija stana (PDF). Situacija je isječak lista "Situacija i opis"; zone su
+     * u % dimenzija te slike, po oznaci stana: sam stan (zgrada), dvorište i parkiralište.
+     * Sjever je na situaciji desno, a na tlocrtima gore.
+     */
+    'sheet' => [
+        'investor' => env('PROJECT_INVESTOR', 'TabarDI'),
+        'subtitle' => ['Obiteljska', 'zgrada'],
+        'facade_side' => 'južno pročelje',
+        'parking' => '1 PM',
+        'notes' => [
+            'Površine su neto površine prema idejnom rješenju (A-Z Arhitektura, listopad 2023.).',
+            'Svijetla visina stambenih etaža prema idejnom rješenju iznosi 270 cm.',
+            'Katalog stanova informativnog je karaktera i moguća su eventualna odstupanja.',
+        ],
+        'site_plan' => [
+            'image' => 'images/projekt/situacija.png',
+            'units' => [
+                '1A' => [
+                    'house' => [[65.2, 2.78], [65.2, 49.37], [37.06, 49.37], [37.06, 2.78]],
+                    'yard' => [[85.71, 2.78], [85.71, 22.78], [79.27, 43.8], [65.63, 43.8], [65.63, 2.78]],
+                    'parking' => [[36.2, 20.76], [36.2, 49.37], [16.11, 49.37], [9.88, 25.57], [9.88, 20.76]],
+                ],
+                '2A' => [
+                    'house' => [[65.2, 2.78], [65.2, 49.37], [37.06, 49.37], [37.06, 2.78]],
+                    'yard' => [[99.14, 2.78], [99.14, 49.37], [65.63, 49.37], [65.63, 43.8], [79.27, 43.8], [85.71, 22.78], [85.71, 2.78]],
+                    'parking' => [[36.2, 20.76], [36.2, 49.37], [16.11, 49.37], [9.88, 25.57], [9.88, 20.76]],
+                ],
+                '3A' => [
+                    'house' => [[65.2, 2.78], [65.2, 49.37], [37.06, 49.37], [37.06, 2.78]],
+                    'parking' => [[36.2, 20.76], [36.2, 49.37], [16.11, 49.37], [9.88, 25.57], [9.88, 20.76]],
+                ],
+                '1B' => [
+                    'house' => [[65.2, 50.38], [65.2, 97.22], [37.06, 97.22], [37.06, 50.38]],
+                    'yard' => [[85.71, 97.22], [85.71, 76.96], [79.27, 55.95], [65.63, 55.95], [65.63, 97.22]],
+                    'parking' => [[36.2, 50.38], [36.2, 78.99], [9.88, 78.99], [9.88, 74.18], [16.11, 50.38]],
+                ],
+                '2B' => [
+                    'house' => [[65.2, 50.38], [65.2, 97.22], [37.06, 97.22], [37.06, 50.38]],
+                    'yard' => [[99.14, 50.38], [99.14, 97.22], [85.71, 97.22], [85.71, 76.96], [79.27, 55.95], [65.63, 55.95], [65.63, 50.38]],
+                    'parking' => [[36.2, 50.38], [36.2, 78.99], [9.88, 78.99], [9.88, 74.18], [16.11, 50.38]],
+                ],
+                '3B' => [
+                    'house' => [[65.2, 50.38], [65.2, 97.22], [37.06, 97.22], [37.06, 50.38]],
+                    'parking' => [[36.2, 50.38], [36.2, 78.99], [9.88, 78.99], [9.88, 74.18], [16.11, 50.38]],
+                ],
+            ],
+        ],
+    ],
+
     'specs' => [
         ['title' => 'Konstrukcija', 'text' => 'Nosivi zidovi od armiranog betona i ziđa od blok opeke. Međukatne ploče su armiranobetonske, polumontažne izvedbe.'],
         ['title' => 'Pregradni zidovi', 'text' => 'Unutarnji pregradni zidovi izvode se od pjenobetona — masivno, bez šupljih gips-kartonskih pregrada.'],

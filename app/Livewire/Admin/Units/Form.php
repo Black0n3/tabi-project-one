@@ -27,6 +27,8 @@ class Form extends Component
 
     public string $area_m2 = '';
 
+    public string $yard_area_m2 = '';
+
     public string $room_count = '';
 
     public string $price = '';
@@ -54,6 +56,7 @@ class Form extends Component
             $this->code = $unit->code;
             $this->type = $unit->type->value;
             $this->area_m2 = (string) $unit->area_m2;
+            $this->yard_area_m2 = (string) $unit->yard_area_m2;
             $this->room_count = (string) $unit->room_count;
             $this->price = (string) $unit->price;
             $this->status = $unit->status->value;
@@ -72,6 +75,7 @@ class Form extends Component
             'code' => ['required', 'string', 'max:255'],
             'type' => ['required', 'string', 'in:'.implode(',', array_column(UnitType::cases(), 'value'))],
             'area_m2' => ['required', 'numeric', 'min:0'],
+            'yard_area_m2' => ['nullable', 'numeric', 'min:0'],
             'room_count' => ['nullable', 'integer', 'min:1', 'max:20'],
             'price' => ['nullable', 'numeric', 'min:0'],
             'status' => ['required', 'string', 'in:'.implode(',', array_column(UnitStatus::cases(), 'value'))],
@@ -87,6 +91,7 @@ class Form extends Component
         $validated = $this->validate();
         $validated['price'] = $validated['price'] ?: null;
         $validated['room_count'] = $validated['room_count'] ?: null;
+        $validated['yard_area_m2'] = $validated['yard_area_m2'] ?: null;
 
         $unit = $this->unit ?? new Unit(['building_id' => $this->building->id]);
         $unit->fill($validated);
