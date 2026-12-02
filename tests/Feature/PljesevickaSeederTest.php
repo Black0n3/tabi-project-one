@@ -118,6 +118,15 @@ class PljesevickaSeederTest extends TestCase
         });
     }
 
+    public function test_plan_addresses_change_when_the_image_is_replaced(): void
+    {
+        $this->get('/')->assertViewHas('units', function ($units) {
+            $path = Unit::where('code', '1A')->value('floor_plan_image');
+
+            return str_ends_with($units->firstWhere('code', '1A')['plan'], '?v='.Storage::disk('public')->lastModified($path));
+        });
+    }
+
     public function test_project_page_shows_all_six_units(): void
     {
         $this->get('/')

@@ -64,7 +64,7 @@ class ProjectController extends Controller
             'status' => $unit->status->value,
             'statusLabel' => $unit->status->label(),
             'description' => $unit->description,
-            'plan' => $unit->floor_plan_image ? Storage::disk('public')->url($unit->floor_plan_image) : null,
+            'plan' => $unit->floor_plan_image ? $this->imageUrl($unit->floor_plan_image) : null,
             'interior' => $rooms->where('is_outdoor', false)->map(fn (Room $room) => [
                 'id' => $room->id,
                 'name' => $room->name,
@@ -102,6 +102,17 @@ class ProjectController extends Controller
     }
 
     /**
+     * Adresa slike s javnog diska s vremenom zadnje izmjene: preglednici slike čuvaju
+     * dugo, pa zamijenjena slika pod istim imenom mora dobiti novu adresu.
+     */
+    protected function imageUrl(string $path): string
+    {
+        $disk = Storage::disk('public');
+
+        return $disk->url($path).($disk->exists($path) ? '?v='.$disk->lastModified($path) : '');
+    }
+
+    /**
      * Fasade s poligonima katova; svaki kat zna koji su stanovi na njemu.
      */
     protected function facadesPayload(Collection $buildings): Collection
@@ -111,7 +122,7 @@ class ProjectController extends Controller
             ->map(fn (Building $building) => [
                 'id' => $building->id,
                 'name' => $building->name,
-                'image' => Storage::disk('public')->url($building->facade_image),
+                'image' => $this->imageUrl($building->facade_image),
                 'floors' => $building->floors
                     ->filter(fn (Floor $floor) => ! empty($floor->polygon))
                     ->map(fn (Floor $floor) => [
