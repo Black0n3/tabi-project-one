@@ -3,18 +3,28 @@
 namespace App\Http\Controllers;
 
 use App\Models\Unit;
+use App\Support\PortalProject;
 use App\Support\UnitSheet;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Preuzimanje A4 PDF prezentacije stana.
+ * Preuzimanje A4 PDF prezentacije stana. S portalom se ranije podijeljene poveznice
+ * preusmjeravaju na prezentaciju koju izrađuje portal, s tekućom cijenom.
  */
 class UnitSheetController extends Controller
 {
-    public function __invoke(Unit $unit): Response
+    public function __invoke(Unit $unit, PortalProject $portal): Response
     {
+        if ($project = $portal->data()) {
+            $url = $portal->units($project)->firstWhere('code', $unit->code)['sheet'] ?? null;
+
+            abort_unless($url !== null, 404);
+
+            return redirect()->away($url);
+        }
+
         // dompdf ovdje drži predmemoriju fontova.
         File::ensureDirectoryExists(storage_path('fonts'));
 

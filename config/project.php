@@ -26,6 +26,15 @@ return [
 
     'map_query' => 'Plješevička ulica 11, Osijek, Hrvatska',
 
+    /*
+     * Centralni portal. Kad je PORTAL_URL postavljen, stanovi, statusi, cijene, tlocrti
+     * i PDF dolaze odande, a upiti se šalju tamo (App\Support\PortalProject).
+     */
+    'portal' => [
+        'url' => env('PORTAL_URL'),
+        'project' => env('PORTAL_PROJECT', 'pljesevicka'),
+    ],
+
     'contact' => [
         'phone' => env('PROJECT_CONTACT_PHONE'),
         'email' => env('PROJECT_CONTACT_EMAIL'),
@@ -33,7 +42,7 @@ return [
 
     'architect' => [
         'name' => 'A-Z Arhitektura',
-        'author' => 'Ivan Jovanovac, ovlašteni arhitekt',
+        'city' => 'Osijek',
         'url' => 'https://www.instagram.com/az.arhitektura/',
     ],
 

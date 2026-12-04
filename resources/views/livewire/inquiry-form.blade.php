@@ -30,8 +30,8 @@
                     <select wire:model="unitCode" class="pl-input cursor-pointer bg-none pr-6">
                         <option value="">Općeniti upit</option>
                         @foreach ($units as $unit)
-                            <option value="{{ $unit->code }}" @disabled($unit->status === \App\Enums\UnitStatus::Prodano)>
-                                Stan {{ $unit->code }} · {{ $unit->floor?->label }} · {{ number_format((float) $unit->area_m2, 2, ',', '.') }} m²{{ $unit->status === \App\Enums\UnitStatus::Dostupno ? '' : ' · '.mb_strtolower($unit->status->label()) }}
+                            <option value="{{ $unit['code'] }}" @disabled($unit['status'] === 'prodano')>
+                                Stan {{ $unit['code'] }} · {{ $unit['floor'] }} · {{ number_format($unit['area'], 2, ',', '.') }} m²{{ $unit['status'] === 'dostupno' ? '' : ' · '.$unit['status'] }}
                             </option>
                         @endforeach
                     </select>

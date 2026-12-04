@@ -132,6 +132,8 @@ class PljesevickaSeederTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Galerija')
+            ->assertSee('Dvije zgrade, 6 stanova, 4 vrta.')
+            ->assertSee('Potpisuje arhitektonski ured')
             ->assertViewHas('units', fn ($units) => $units->pluck('code')->sort()->values()->all() === ['1A', '1B', '2A', '2B', '3A', '3B'])
             ->assertViewHas('facades', fn ($facades) => $facades->count() === 2 && $facades->every(fn ($f) => count($f['floors']) === 3));
     }

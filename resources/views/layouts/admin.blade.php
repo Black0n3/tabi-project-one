@@ -24,6 +24,14 @@
                 </header>
             @endif
 
+            @if (config('project.portal.url'))
+                <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+                    <p class="rounded-lg border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-900">
+                        Stanovi, statusi i cijene uređuju se u <a href="{{ config('project.portal.url') }}" class="font-semibold underline">portalu</a>. Izmjene ovdje ne prikazuju se na javnoj stranici.
+                    </p>
+                </div>
+            @endif
+
             <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 {{ $slot }}
             </main>

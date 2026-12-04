@@ -7,6 +7,7 @@ use App\Models\Building;
 use App\Models\Floor;
 use App\Models\Room;
 use App\Models\Unit;
+use App\Support\PortalProject;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -15,11 +16,35 @@ use Illuminate\View\View;
 
 /**
  * Javna stranica projekta. Tekstovi su u config/project.php, a stanovi, fasade
- * i tlocrti iz baze -- ovdje se pripremaju kao JSON za interaktivni odabir stanova.
+ * i tlocrti iz centralnog portala (ili, bez njega, iz vlastite baze) -- ovdje se
+ * pripremaju kao JSON za interaktivni odabir stanova.
  */
 class ProjectController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(PortalProject $portal): View
+    {
+        $project = $portal->data();
+
+        [$units, $facades] = $project
+            ? [$portal->units($project), $portal->facades($project)]
+            : $this->localData();
+
+        $units = $units->map(fn (array $unit) => [...$unit, 'interiors' => $this->interiorsPayload($unit['code'])]);
+
+        return view('project.home', [
+            'units' => $units,
+            'facades' => $facades,
+            'levels' => $this->levelsSummary($units),
+            'counts' => collect(UnitStatus::cases())->mapWithKeys(fn (UnitStatus $s) => [$s->value => $units->where('status', $s->value)->count()]),
+        ]);
+    }
+
+    /**
+     * Stanovi i pročelja iz vlastite baze, kad portal nije postavljen.
+     *
+     * @return array{0: Collection<int, array<string, mixed>>, 1: Collection<int, array<string, mixed>>}
+     */
+    protected function localData(): array
     {
         $buildings = Building::query()
             ->with(['floors.units.rooms'])
@@ -32,12 +57,7 @@ class ProjectController extends Controller
             ))
             ->values();
 
-        return view('project.home', [
-            'units' => $units,
-            'facades' => $this->facadesPayload($buildings),
-            'levels' => $this->levelsSummary($units),
-            'counts' => collect(UnitStatus::cases())->mapWithKeys(fn (UnitStatus $s) => [$s->value => $units->where('status', $s->value)->count()]),
-        ]);
+        return [$units, $this->facadesPayload($buildings)];
     }
 
     /**
@@ -74,7 +94,6 @@ class ProjectController extends Controller
                 'name' => $room->name,
                 'area' => $room->area_m2 !== null ? (float) $room->area_m2 : null,
             ])->values(),
-            'interiors' => $this->interiorsPayload($unit->code),
         ];
     }
 

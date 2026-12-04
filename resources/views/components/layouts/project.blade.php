@@ -58,7 +58,7 @@
                         <span class="font-display text-3xl font-light">Plješevička</span>
                         <span class="font-mono text-xs tracking-[0.2em] text-clay-light">11·13</span>
                     </p>
-                    <p class="mt-5 max-w-sm text-sm leading-relaxed">Dvije obiteljske zgrade, šest stanova i šest komada vanjskog prostora u Osijeku.</p>
+                    <p class="mt-5 max-w-sm text-sm leading-relaxed">Dvije zgrade, 6 stanova, 4 vrta.</p>
                 </div>
                 <div class="md:col-span-3">
                     <p class="eyebrow text-cream/40">Adresa</p>
@@ -74,9 +74,8 @@
                     @endif
                 </div>
                 <div class="md:col-span-4">
-                    <p class="eyebrow text-cream/40">Projektant</p>
-                    <a href="{{ config('project.architect.url') }}" target="_blank" rel="noopener" class="mt-4 block text-sm text-cream hover:text-clay-light">{{ config('project.architect.name') }}</a>
-                    <p class="mt-1 text-sm">{{ config('project.architect.author') }}</p>
+                    <p class="eyebrow text-cream/40">Potpisuje arhitektonski ured</p>
+                    <a href="{{ config('project.architect.url') }}" target="_blank" rel="noopener" class="mt-4 block text-sm text-cream hover:text-clay-light"><span class="uppercase">{{ config('project.architect.name') }}</span>, {{ config('project.architect.city') }}</a>
                 </div>
             </div>
             <div class="border-t border-cream/10">
