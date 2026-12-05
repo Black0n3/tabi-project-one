@@ -66,6 +66,58 @@ class PortalProjectTest extends TestCase
             ->assertViewHas('counts', fn ($counts) => $counts['rezervirano'] === 1);
     }
 
+    public function test_texts_gallery_and_interiors_edited_on_the_portal_replace_the_built_in_ones(): void
+    {
+        $response = $this->portalResponse();
+        $response['data'] = [
+            ...$response['data'],
+            'name' => 'Nova Drava', 'address' => 'Dravska 1, Osijek', 'map_query' => null, 'description' => 'Opis s portala.',
+            'contact' => ['phone' => '031 111 222', 'email' => null],
+            'cover_image' => 'https://portal.test/storage/cover.webp?v=2',
+            'gallery' => [],
+            'page' => [
+                'brand' => ['name' => 'Drava', 'mark' => '1'],
+                'meta_title' => 'Naslov s portala',
+                'hero' => ['eyebrow' => 'Osijek', 'title' => 'Kuće uz rijeku.', 'accent' => 'Dvije.', 'lead' => 'Uvod s portala.'],
+                'levels' => ['title' => 'Etaže', 'accent' => '', 'text' => '', 'items' => [['order' => 1, 'text' => 'Opis prvog kata.', 'image' => null]]],
+                'story' => ['title' => 'Priča s portala', 'paragraphs' => ['Odlomak s portala.'], 'image' => null, 'image_caption' => ''],
+                'facts' => [['value' => '9', 'label' => 'brojka s portala']],
+                'gallery_intro' => ['title' => '', 'accent' => '', 'text' => ''],
+                'construction' => ['title' => 'Opis gradnje', 'intro' => ''],
+                'specs' => [],
+                'location' => ['title' => 'Dravska', 'text' => '', 'points' => [['label' => 'Do rijeke', 'value' => '50 m']]],
+                'contact_intro' => ['title' => 'Javite', 'accent' => 'se.', 'text' => ''],
+                'footer' => ['tagline' => 'Podnožje s portala.', 'disclaimer' => ''],
+                'architect' => ['name' => 'Ured s portala', 'city' => '', 'url' => ''],
+            ],
+        ];
+        $response['data']['buildings'][0]['units'][0]['interiors'] = [
+            ['url' => 'https://portal.test/storage/db.webp', 'thumb' => 'https://portal.test/storage/thumbs/db.webp', 'caption' => 'Dnevni boravak'],
+        ];
+        Http::fake(['portal.test/*' => Http::response($response)]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee(['Naslov s portala', 'Kuće uz rijeku.', 'Opis prvog kata.', 'Odlomak s portala.', 'Do rijeke', '031 111 222', 'Podnožje s portala.', 'Ured s portala', 'https://portal.test/storage/cover.webp?v=2'])
+            // Prazna galerija i tehnički opis nemaju ni odjeljak ni stavku u izborniku.
+            ->assertDontSee(['href="#galerija"', 'id="gradnja"', 'Dvije zgrade, 6 stanova, 4 vrta.'], false)
+            ->assertViewHas('units', fn ($units) => $units->sole()['interiors'] === [
+                ['src' => 'https://portal.test/storage/db.webp', 'thumb' => 'https://portal.test/storage/thumbs/db.webp', 'caption' => 'Dnevni boravak'],
+            ]);
+    }
+
+    public function test_unit_carries_the_3d_view_entered_on_the_portal(): void
+    {
+        $withTour = $this->portalResponse();
+        $withTour['data']['buildings'][0]['units'][0]['tour_url'] = 'https://kuula.co/share/collection/7dgHQ?fs=1';
+        Http::fakeSequence('portal.test/*')->push($this->portalResponse())->push($withTour);
+
+        $this->get('/')->assertOk()->assertViewHas('units', fn ($units) => $units->sole()['tour'] === null);
+        $this->travel(2)->minutes();
+
+        $this->get('/')->assertOk()->assertViewHas('units', fn ($units) => $units->sole()['tour'] === 'https://kuula.co/share/collection/7dgHQ?fs=1');
+    }
+
     public function test_last_answer_is_kept_while_the_portal_is_down(): void
     {
         Http::fakeSequence('portal.test/*')

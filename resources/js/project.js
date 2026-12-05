@@ -132,6 +132,7 @@ function explorer({ units, facades }) {
         floorFocus: null,
         activeCode: null,
         render: null,
+        tourOpen: false,
 
         init() {
             this.readUrl();
@@ -139,6 +140,7 @@ function explorer({ units, facades }) {
             this.$watch('activeCode', (code) => {
                 document.documentElement.classList.toggle('overflow-hidden', !!code);
                 this.render = null;
+                this.tourOpen = false;
                 this.writeUrl();
             });
         },
@@ -225,6 +227,10 @@ function explorer({ units, facades }) {
             this.showRender((this.render + dir + count) % count);
         },
         escape() {
+            if (this.tourOpen) {
+                this.tourOpen = false;
+                return;
+            }
             if (this.render !== null) {
                 this.render = null;
                 return;

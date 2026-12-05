@@ -15,8 +15,8 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
- * Javna stranica projekta. Tekstovi su u config/project.php, a stanovi, fasade
- * i tlocrti iz centralnog portala (ili, bez njega, iz vlastite baze) -- ovdje se
+ * Javna stranica projekta. Sadržaj, stanovi, pročelja i tlocrti dolaze iz centralnog
+ * portala (ili, bez njega, iz config/project.php i vlastite baze) -- ovdje se
  * pripremaju kao JSON za interaktivni odabir stanova.
  */
 class ProjectController extends Controller
@@ -25,11 +25,15 @@ class ProjectController extends Controller
     {
         $project = $portal->data();
 
+        if ($project) {
+            config(['project' => $portal->content($project, config('project'))]);
+        }
+
         [$units, $facades] = $project
             ? [$portal->units($project), $portal->facades($project)]
             : $this->localData();
 
-        $units = $units->map(fn (array $unit) => [...$unit, 'interiors' => $this->interiorsPayload($unit['code'])]);
+        $units = $units->map(fn (array $unit) => [...$unit, 'interiors' => $unit['interiors'] ?? $this->interiorsPayload($unit['code'])]);
 
         return view('project.home', [
             'units' => $units,
@@ -85,6 +89,8 @@ class ProjectController extends Controller
             'statusLabel' => $unit->status->label(),
             'description' => $unit->description,
             'plan' => $unit->floor_plan_image ? $this->imageUrl($unit->floor_plan_image) : null,
+            // 3D prikazi unose se samo na portalu.
+            'tour' => null,
             'interior' => $rooms->where('is_outdoor', false)->map(fn (Room $room) => [
                 'id' => $room->id,
                 'name' => $room->name,

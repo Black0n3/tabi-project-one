@@ -5,9 +5,10 @@
 | Sadržaj javne stranice projekta
 |--------------------------------------------------------------------------
 |
-| Svaki projekt je zasebna instalacija sa svojom pričom i dizajnom. Ovdje je
-| sav "statičan" sadržaj stranice (tekstovi, galerija, tehnički opis, kontakt),
-| a stanovi, katovi, fasade i tlocrti dolaze iz baze i uređuju se u adminu.
+| Svaki projekt je zasebna instalacija sa svojim dizajnom. Kad je stranica
+| spojena na centralni portal, sav sadržaj (tekstovi, galerija, interijeri,
+| stanovi, tlocrti) uređuje se ondje i zamjenjuje ono što piše ovdje
+| (App\Support\PortalProject::content). Ove vrijednosti vrijede bez portala.
 |
 | Izvor podataka: idejno rješenje "Obiteljske zgrade P11 i P13", A-Z Arhitektura,
 | listopad 2023.
@@ -18,7 +19,9 @@ return [
 
     'name' => 'Plješevička 11 · 13',
 
-    'short_name' => 'Plješevička',
+    'brand' => ['name' => 'Plješevička', 'mark' => '11·13'],
+
+    'meta_title' => 'Plješevička 11 · 13 — novi stanovi u Osijeku',
 
     'meta_description' => 'Dvije obiteljske zgrade u Plješevičkoj ulici u Osijeku: šest stanova od 64 do 97 m², svaki s vlastitim vrtom, lođom ili terasom.',
 
@@ -56,13 +59,25 @@ return [
             'images/projekt/vis-stubiste.webp',
             'images/projekt/vis-ulaz.webp',
         ],
-        'eyebrow' => 'Osijek · Plješevička ulica',
-        'title' => ['Dvije kuće.', 'Šest domova.'],
+        'eyebrow' => 'Osijek · Plješevička ulica · Obiteljske zgrade',
+        'title' => 'Dvije kuće.',
+        'accent' => 'Šest domova.',
         'lead' => 'Obiteljske zgrade s tri stana, terakota fasadom i ziđem od opeke — svaki stan sa svojim komadom vanjskog prostora.',
     ],
 
+    // Odjeljak s etažama; slika i opis po rednom broju etaže.
+    'levels' => [
+        'title' => 'Svaki stan ima svoj komad',
+        'accent' => 'neba.',
+        'text' => 'Jedan stan po etaži, u svakoj zgradi. Odaberite etažu i pogledajte stanove.',
+        'items' => [
+            ['order' => 0, 'text' => 'Terasa i privatno dvorište, izlaz ravno iz dnevnog boravka.', 'image' => 'images/projekt/vis-vrt.webp'],
+            ['order' => 1, 'text' => 'Lođa, terasa i vrtna terasa — vanjskim stubištem silazi se u dvorište.', 'image' => 'images/projekt/vis-stubiste.webp'],
+            ['order' => 2, 'text' => 'Natkrivena lođa prema ulici i terasa iznad krošanja.', 'image' => 'images/projekt/vis-terase.webp'],
+        ],
+    ],
+
     'story' => [
-        'eyebrow' => 'Projekt',
         'title' => 'Mjerilo obiteljske kuće, komfor novogradnje.',
         'paragraphs' => [
             'Plješevička 11 i 13 dvije su samostojeće obiteljske zgrade jedna do druge, svaka na vlastitoj čestici i sa samo tri stana — po jedan na svakoj etaži. Bez dugih hodnika i bez susjeda iznad glave na svakom koraku.',
@@ -87,6 +102,28 @@ return [
         ['file' => 'images/projekt/vis-terase.webp', 'caption' => 'Terase stanova na 2. katu — pogled odozgo'],
         ['file' => 'images/projekt/vis-ulaz.webp', 'caption' => 'Ulaz, parkiralište i fotonaponski paneli'],
         ['file' => 'images/projekt/vis-krov.webp', 'caption' => 'Vanjsko stubište, ziđe od opeke i krovna ploha'],
+    ],
+
+    'gallery_intro' => [
+        'title' => 'Opeka, terakota',
+        'accent' => 'i zelenilo.',
+        'text' => 'Fasada u tonu pečene zemlje, ziđe od opeke prema dvorištu i staklene ograde lođa — pogledajte zgrade iz svih kutova.',
+    ],
+
+    'construction' => [
+        'title' => 'Tehnički opis',
+        'intro' => 'Prema idejnom rješenju (A-Z Arhitektura, listopad 2023.). Detalji se mogu mijenjati sukladno daljnjoj projektnoj dokumentaciji.',
+    ],
+
+    'contact_intro' => [
+        'title' => 'Pronađimo',
+        'accent' => 'vaš stan.',
+        'text' => 'Pošaljite upit za konkretan stan ili općenito o projektu. Odgovaramo s cijenom, dinamikom gradnje i terminom za razgovor.',
+    ],
+
+    'footer' => [
+        'tagline' => 'Dvije zgrade, 6 stanova, 4 vrta.',
+        'disclaimer' => 'Vizualizacije su informativnog karaktera i mogu odstupati od izvedenog stanja.',
     ],
 
     'location' => [

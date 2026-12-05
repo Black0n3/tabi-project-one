@@ -3,14 +3,13 @@
     $slides = [$hero['image'], ...$hero['slides']];
     $story = config('project.story');
     $gallery = collect(config('project.gallery'))->map(fn ($g) => ['src' => asset($g['file']), 'caption' => $g['caption']])->values();
+    $galleryIntro = config('project.gallery_intro');
+    $construction = config('project.construction');
     $specs = config('project.specs');
     $location = config('project.location');
-    $levelImages = ['images/projekt/vis-vrt.webp', 'images/projekt/vis-stubiste.webp', 'images/projekt/vis-terase.webp'];
-    $levelLines = [
-        'Terasa i privatno dvorište, izlaz ravno iz dnevnog boravka.',
-        'Lođa, terasa i vrtna terasa — vanjskim stubištem silazi se u dvorište.',
-        'Natkrivena lođa prema ulici i terasa iznad krošanja.',
-    ];
+    $levelsIntro = config('project.levels');
+    $levelContent = collect($levelsIntro['items'])->keyBy('order');
+    $contactIntro = config('project.contact_intro');
     $fmt = fn ($n) => number_format((float) $n, 2, ',', '.');
 @endphp
 
@@ -21,7 +20,7 @@
     <section id="top" class="relative flex min-h-[100svh] items-end overflow-hidden bg-soot">
         {{-- Sljedeće slike dobivaju src tek kad dođu na red (resources/js/project.js) --}}
         @foreach ($slides as $i => $slide)
-            <img data-hero-slide @if ($i === 0) src="{{ asset($slide) }}" fetchpriority="high" alt="Plješevička 11 i 13 — vizualizacija zgrada" @else data-src="{{ asset($slide) }}" alt="" @endif
+            <img data-hero-slide @if ($i === 0) src="{{ asset($slide) }}" fetchpriority="high" alt="{{ config('project.name') }} — vizualizacija" @else data-src="{{ asset($slide) }}" alt="" @endif
                 class="absolute inset-0 h-full w-full object-cover transition-opacity duration-[1600ms] ease-in-out {{ $i === 0 ? 'opacity-100' : 'opacity-0' }}">
         @endforeach
 
@@ -30,15 +29,17 @@
         <div class="absolute inset-0 bg-gradient-to-t from-soot-900/90 via-soot-900/35 via-45% to-transparent"></div>
 
         <div class="relative mx-auto w-full max-w-[1440px] px-5 pb-14 pt-32 sm:px-8 sm:pb-20 lg:px-12">
-            <p class="eyebrow text-cream/80 hero-in">{{ $hero['eyebrow'] }} · Obiteljske zgrade · {{ $units->count() }} stanova</p>
+            <p class="eyebrow text-cream/80 hero-in">{{ $hero['eyebrow'] }} · {{ $units->count() }} stanova</p>
             <h1 class="mt-5 font-display text-[13vw] font-light leading-[0.92] tracking-tight text-cream sm:text-7xl lg:text-[7.5rem] hero-in" style="--reveal-delay: 100ms">
-                {{ $hero['title'][0] }}<br><em class="font-light italic text-clay-soft">{{ $hero['title'][1] }}</em>
+                {{ $hero['title'] }}<br><em class="font-light italic text-clay-soft">{{ $hero['accent'] }}</em>
             </h1>
             <div class="mt-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between hero-in" style="--reveal-delay: 200ms">
                 <p class="max-w-md text-[15px] leading-relaxed text-cream/85">{{ $hero['lead'] }}</p>
                 <div class="flex gap-3">
                     <a href="#stanovi" class="pl-btn bg-cream text-soot hover:bg-clay hover:text-cream">Odaberite stan</a>
-                    <a href="#galerija" class="pl-btn border border-cream/40 text-cream hover:border-cream">Galerija</a>
+                    @if ($gallery->isNotEmpty())
+                        <a href="#galerija" class="pl-btn border border-cream/40 text-cream hover:border-cream">Galerija</a>
+                    @endif
                 </div>
             </div>
         </div>
@@ -61,9 +62,9 @@
                 <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between" data-reveal>
                     <div>
                         <p class="eyebrow text-cream/70">01 — Etaže</p>
-                        <h2 class="mt-6 max-w-3xl font-display text-4xl font-light leading-[1.05] tracking-tight text-balance sm:text-6xl">Svaki stan ima svoj komad <em class="italic">neba.</em></h2>
+                        <h2 class="mt-6 max-w-3xl font-display text-4xl font-light leading-[1.05] tracking-tight text-balance sm:text-6xl">{{ $levelsIntro['title'] }} <em class="italic">{{ $levelsIntro['accent'] }}</em></h2>
                     </div>
-                    <p class="max-w-sm text-[15px] leading-relaxed text-cream/80">Jedan stan po etaži, u svakoj zgradi. Odaberite etažu i pogledajte stanove.</p>
+                    <p class="max-w-sm text-[15px] leading-relaxed text-cream/80">{{ $levelsIntro['text'] }}</p>
                 </div>
 
                 <div class="mt-16 grid gap-px bg-cream/20 md:grid-cols-3">
@@ -71,7 +72,7 @@
                         <button type="button" class="group relative bg-clay text-left" data-reveal style="--reveal-delay: {{ $i * 120 }}ms"
                             onclick="window.dispatchEvent(new CustomEvent('explorer-floor', { detail: { floor: {{ $level['order'] }} } })); document.getElementById('stanovi').scrollIntoView({ behavior: 'smooth' })">
                             <div class="relative aspect-[4/3] overflow-hidden">
-                                <img src="{{ asset($levelImages[$i] ?? $levelImages[0]) }}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition duration-[1.2s] ease-out group-hover:scale-105">
+                                <img src="{{ asset($levelContent[$level['order']]['image'] ?? $hero['image']) }}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition duration-[1.2s] ease-out group-hover:scale-105">
                                 <div class="absolute inset-0 bg-clay-dark/25 mix-blend-multiply"></div>
                                 <span class="absolute left-5 top-5 font-display text-7xl font-light leading-none text-cream drop-shadow">{{ $level['order'] === 0 ? 'P' : $level['order'] }}</span>
                             </div>
@@ -82,7 +83,7 @@
                                     {{ is_array($level['area']) ? $fmt($level['area'][0]).' – '.$fmt($level['area'][1]) : $fmt($level['area']) }} m²
                                     @if ($level['outdoor'] > 0) · + {{ $fmt($level['outdoor']) }} m² vani @endif
                                 </p>
-                                <p class="mt-5 text-[14px] leading-relaxed text-cream/85">{{ $levelLines[$i] ?? '' }}</p>
+                                <p class="mt-5 text-[14px] leading-relaxed text-cream/85">{{ $levelContent[$level['order']]['text'] ?? '' }}</p>
                                 <span class="eyebrow mt-6 inline-flex items-center gap-2 border-b border-cream/40 pb-1 transition group-hover:border-cream">Pogledaj stanove →</span>
                             </div>
                         </button>
@@ -241,6 +242,7 @@
                         <p class="eyebrow text-soot/50">Tlocrt</p>
                         <img :src="active.plan" :alt="'Tlocrt stana ' + active.code" class="mx-auto mt-4 block max-h-[58vh] w-auto max-w-full lg:max-h-[max(20rem,calc(100vh-19rem))]">
                         <div class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
+                            <button type="button" x-show="active.tour" @click="tourOpen = true" class="pl-btn bg-clay text-cream hover:bg-soot">3D prikaz stana</button>
                             <button type="button" x-show="active.interiors.length" @click="showRender(0)" class="pl-btn bg-soot text-cream hover:bg-clay">
                                 Prostorni prikazi interijera <span class="text-cream/60" x-text="active.interiors.length"></span>
                             </button>
@@ -313,6 +315,21 @@
                 </div>
             </template>
         </div>
+        {{-- 3D prikaz preko cijelog zaslona --}}
+        <div x-show="tourOpen" x-cloak x-transition.opacity class="fixed inset-0 z-[60] flex flex-col bg-soot-900 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="3D prikaz stana">
+            <template x-if="tourOpen && active">
+                <div class="flex min-h-0 flex-1 flex-col">
+                    <div class="flex items-center justify-between gap-4 text-cream">
+                        <p class="eyebrow" x-text="'Stan ' + active.code + ' · 3D prikaz'"></p>
+                        <button type="button" @click="tourOpen = false" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-cream/20 hover:border-cream" aria-label="Zatvori 3D prikaz">
+                            <svg viewBox="0 0 20 20" fill="none" class="h-5 w-5"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        </button>
+                    </div>
+                    <iframe :src="active.tour" :title="'3D prikaz stana ' + active.code" allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen" allowfullscreen class="mt-4 min-h-0 w-full flex-1 border-0"></iframe>
+                </div>
+            </template>
+        </div>
+
         {{-- Prostorni prikazi interijera --}}
         <div x-show="render !== null" x-cloak x-transition.opacity class="fixed inset-0 z-[60] flex flex-col bg-soot-900 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="Prostorni prikazi interijera">
             <template x-if="currentRender">
@@ -347,7 +364,7 @@
         <div class="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
             <div class="grid gap-12 lg:grid-cols-12">
                 <div class="lg:col-span-7" data-reveal>
-                    <p class="eyebrow text-clay">03 — {{ $story['eyebrow'] }}</p>
+                    <p class="eyebrow text-clay">03 — Projekt</p>
                     <h2 class="mt-6 font-display text-4xl font-light leading-[1.05] tracking-tight text-balance sm:text-6xl">{{ $story['title'] }}</h2>
                 </div>
                 <div class="space-y-5 text-[16px] leading-[1.8] text-soot-600 lg:col-span-4 lg:col-start-9 lg:pt-14" data-reveal style="--reveal-delay:150ms">
@@ -357,7 +374,7 @@
                 </div>
             </div>
 
-            <dl class="mt-20 grid grid-cols-2 border-t border-soot/15 lg:grid-cols-4">
+            <dl class="mt-20 grid grid-cols-2 border-t border-soot/15 empty:hidden lg:grid-cols-4">
                 @foreach (config('project.facts') as $i => $fact)
                     <div class="flex flex-col border-b border-soot/15 py-8 pr-6 lg:border-b-0 {{ $i > 0 ? 'lg:border-l lg:pl-8' : '' }} {{ $i % 2 === 1 ? 'border-l pl-6 lg:pl-8' : '' }}" data-reveal style="--reveal-delay: {{ $i * 90 }}ms">
                         <dt class="order-2 eyebrow mt-3 text-soot/60">{{ $fact['label'] }}</dt>
@@ -378,6 +395,7 @@
     {{-- ============================================================
          GALERIJA
          ============================================================ --}}
+    @if ($gallery->isNotEmpty())
     <section id="galerija" class="border-t border-soot/10 bg-cream" x-data="{ open: null, images: @js($gallery) }" @keydown.escape.window="open = null"
         @keydown.arrow-right.window="if (open !== null) open = (open + 1) % images.length"
         @keydown.arrow-left.window="if (open !== null) open = (open + images.length - 1) % images.length">
@@ -385,9 +403,9 @@
             <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between" data-reveal>
                 <div>
                     <p class="eyebrow text-clay">04 — Galerija</p>
-                    <h2 class="mt-6 font-display text-5xl font-light leading-[1.02] tracking-tight sm:text-7xl">Opeka, terakota<br><em class="italic text-clay">i zelenilo.</em></h2>
+                    <h2 class="mt-6 font-display text-5xl font-light leading-[1.02] tracking-tight sm:text-7xl">{{ $galleryIntro['title'] }}<br><em class="italic text-clay">{{ $galleryIntro['accent'] }}</em></h2>
                 </div>
-                <p class="max-w-sm text-[15px] leading-relaxed text-soot-600">Fasada u tonu pečene zemlje, ziđe od opeke prema dvorištu i staklene ograde lođa — pogledajte zgrade iz svih kutova.</p>
+                <p class="max-w-sm text-[15px] leading-relaxed text-soot-600">{{ $galleryIntro['text'] }}</p>
             </div>
 
             <div class="mt-14 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
@@ -426,17 +444,19 @@
             </div>
         </div>
     </section>
+    @endif
 
     {{-- ============================================================
          GRADNJA — tehnički opis
          ============================================================ --}}
+    @if ($specs)
     <section id="gradnja" class="bg-soot-800 text-cream" x-data="{ index: 0, total: {{ count($specs) }}, go(dir) { const el = $refs.track; const card = el.querySelector('article'); el.scrollBy({ left: dir * (card.offsetWidth + 16), behavior: 'smooth' }); }, sync() { const el = $refs.track; const card = el.querySelector('article'); this.index = Math.round(el.scrollLeft / (card.offsetWidth + 16)); } }">
         <div class="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
             <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between" data-reveal>
                 <div>
                     <p class="eyebrow text-clay-light">05 — Gradnja</p>
-                    <h2 class="mt-6 font-display text-5xl font-light leading-[1.02] tracking-tight sm:text-7xl">Tehnički opis</h2>
-                    <p class="mt-6 max-w-lg text-[15px] leading-relaxed text-cream/70">Prema idejnom rješenju ({{ config('project.architect.name') }}, listopad 2023.). Detalji se mogu mijenjati sukladno daljnjoj projektnoj dokumentaciji.</p>
+                    <h2 class="mt-6 font-display text-5xl font-light leading-[1.02] tracking-tight sm:text-7xl">{{ $construction['title'] }}</h2>
+                    <p class="mt-6 max-w-lg text-[15px] leading-relaxed text-cream/70">{{ $construction['intro'] }}</p>
                 </div>
                 <div class="flex items-center gap-4">
                     <p class="eyebrow text-cream/60"><span x-text="String(Math.min(index + 1, total)).padStart(2, '0')"></span> / {{ str_pad(count($specs), 2, '0', STR_PAD_LEFT) }}</p>
@@ -456,6 +476,7 @@
             </div>
         </div>
     </section>
+    @endif
 
     {{-- ============================================================
          LOKACIJA
@@ -492,8 +513,8 @@
         <div class="mx-auto grid max-w-[1440px] gap-14 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-12 lg:px-12">
             <div class="lg:col-span-5" data-reveal>
                 <p class="eyebrow text-cream/70">07 — Kontakt</p>
-                <h2 class="mt-6 font-display text-5xl font-light leading-[1.02] tracking-tight sm:text-7xl">Pronađimo<br><em class="italic">vaš stan.</em></h2>
-                <p class="mt-8 max-w-sm text-[15px] leading-relaxed text-cream/85">Pošaljite upit za konkretan stan ili općenito o projektu. Odgovaramo s cijenom, dinamikom gradnje i terminom za razgovor.</p>
+                <h2 class="mt-6 font-display text-5xl font-light leading-[1.02] tracking-tight sm:text-7xl">{{ $contactIntro['title'] }}<br><em class="italic">{{ $contactIntro['accent'] }}</em></h2>
+                <p class="mt-8 max-w-sm text-[15px] leading-relaxed text-cream/85">{{ $contactIntro['text'] }}</p>
 
                 @if (config('project.contact.phone') || config('project.contact.email'))
                     <div class="mt-10 space-y-2">

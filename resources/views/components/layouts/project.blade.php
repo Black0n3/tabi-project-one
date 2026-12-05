@@ -1,3 +1,14 @@
+@php
+    // Odjeljci bez sadržaja ne prikazuju se, pa ni u izborniku.
+    $navigation = array_filter([
+        'Stanovi' => '#stanovi',
+        'Projekt' => '#projekt',
+        'Galerija' => config('project.gallery') ? '#galerija' : null,
+        'Gradnja' => config('project.specs') ? '#gradnja' : null,
+        'Lokacija' => '#lokacija',
+    ]);
+    $brand = config('project.brand');
+@endphp
 <!DOCTYPE html>
 <html lang="hr" class="scroll-smooth">
     <head>
@@ -5,7 +16,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('project.name') }} — novi stanovi u Osijeku</title>
+        <title>{{ config('project.meta_title') }}</title>
         <meta name="description" content="{{ config('project.meta_description') }}">
         <link rel="canonical" href="{{ route('home') }}">
         <meta property="og:type" content="website">
@@ -24,12 +35,12 @@
         <header data-site-header class="fixed inset-x-0 top-0 z-40 transition duration-500">
             <div class="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
                 <a href="#top" class="group flex items-baseline gap-3" aria-label="{{ config('project.name') }} — na vrh">
-                    <span class="font-display text-[22px] font-normal leading-none tracking-tight">Plješevička</span>
-                    <span class="font-mono text-[11px] tracking-[0.2em] text-clay">11·13</span>
+                    <span class="font-display text-[22px] font-normal leading-none tracking-tight">{{ $brand['name'] }}</span>
+                    <span class="font-mono text-[11px] tracking-[0.2em] text-clay">{{ $brand['mark'] }}</span>
                 </a>
 
                 <nav class="hidden items-center gap-9 lg:flex" aria-label="Glavna navigacija">
-                    @foreach (['Stanovi' => '#stanovi', 'Projekt' => '#projekt', 'Galerija' => '#galerija', 'Gradnja' => '#gradnja', 'Lokacija' => '#lokacija'] as $label => $href)
+                    @foreach ($navigation as $label => $href)
                         <a href="{{ $href }}" class="eyebrow text-soot/70 transition hover:text-clay">{{ $label }}</a>
                     @endforeach
                     <a href="#kontakt" class="pl-btn bg-soot py-2.5 text-cream hover:bg-clay">Pošalji upit</a>
@@ -41,7 +52,7 @@
             </div>
 
             <div data-menu class="hidden border-t border-soot/10 bg-cream px-5 pb-8 pt-4 lg:hidden">
-                @foreach (['Stanovi' => '#stanovi', 'Projekt' => '#projekt', 'Galerija' => '#galerija', 'Gradnja' => '#gradnja', 'Lokacija' => '#lokacija', 'Kontakt' => '#kontakt'] as $label => $href)
+                @foreach ([...$navigation, 'Kontakt' => '#kontakt'] as $label => $href)
                     <a href="{{ $href }}" class="block border-b border-soot/10 py-4 font-display text-2xl font-light">{{ $label }}</a>
                 @endforeach
             </div>
@@ -55,10 +66,10 @@
             <div class="mx-auto grid max-w-[1440px] gap-12 px-5 py-16 sm:px-8 md:grid-cols-12 lg:px-12">
                 <div class="md:col-span-5">
                     <p class="flex items-baseline gap-3 text-cream">
-                        <span class="font-display text-3xl font-light">Plješevička</span>
-                        <span class="font-mono text-xs tracking-[0.2em] text-clay-light">11·13</span>
+                        <span class="font-display text-3xl font-light">{{ $brand['name'] }}</span>
+                        <span class="font-mono text-xs tracking-[0.2em] text-clay-light">{{ $brand['mark'] }}</span>
                     </p>
-                    <p class="mt-5 max-w-sm text-sm leading-relaxed">Dvije zgrade, 6 stanova, 4 vrta.</p>
+                    <p class="mt-5 max-w-sm text-sm leading-relaxed">{{ config('project.footer.tagline') }}</p>
                 </div>
                 <div class="md:col-span-3">
                     <p class="eyebrow text-cream/40">Adresa</p>
@@ -73,15 +84,17 @@
                         @endif
                     @endif
                 </div>
-                <div class="md:col-span-4">
-                    <p class="eyebrow text-cream/40">Potpisuje arhitektonski ured</p>
-                    <a href="{{ config('project.architect.url') }}" target="_blank" rel="noopener" class="mt-4 block text-sm text-cream hover:text-clay-light"><span class="uppercase">{{ config('project.architect.name') }}</span>, {{ config('project.architect.city') }}</a>
-                </div>
+                @if (config('project.architect.name'))
+                    <div class="md:col-span-4">
+                        <p class="eyebrow text-cream/40">Potpisuje arhitektonski ured</p>
+                        <a @if (config('project.architect.url')) href="{{ config('project.architect.url') }}" target="_blank" rel="noopener" @endif class="mt-4 block text-sm text-cream hover:text-clay-light"><span class="uppercase">{{ config('project.architect.name') }}</span>@if (config('project.architect.city')), {{ config('project.architect.city') }}@endif</a>
+                    </div>
+                @endif
             </div>
             <div class="border-t border-cream/10">
                 <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-6 font-mono text-[10px] uppercase tracking-[0.18em] text-cream/40 sm:px-8 lg:px-12">
                     <span>© {{ now()->year }} {{ config('project.name') }}</span>
-                    <span>Vizualizacije su informativnog karaktera i mogu odstupati od izvedenog stanja.</span>
+                    <span>{{ config('project.footer.disclaimer') }}</span>
                     <a href="{{ route('login') }}" class="transition hover:text-cream">Prijava</a>
                 </div>
             </div>
