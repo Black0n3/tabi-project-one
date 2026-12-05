@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
-# Deploy the current working tree to the demo VPS (project-one.tabardi.hr).
+# Deploy the current working tree to the demo VPS (pljesevicka.tabardi.hr).
+# The site user and home directory kept their original name, project-one.
 #
 # Modeled on grancaffe's deploy/deploy.sh (sibling project on the same VPS),
 # with two fixes learned while setting this one up:
@@ -30,7 +31,7 @@ APP_DIR="${APP_DIR:-/home/project-one}"
 WEB_DIR="${WEB_DIR:-/home/project-one/public_html}"
 SITE_USER="${SITE_USER:-project-one}"
 CF_ZONE="${CF_ZONE:-d7ad9ef657e6d821612a6466c4c63be6}"
-CF_HOST="${CF_HOST:-project-one.tabardi.hr}"
+CF_HOST="${CF_HOST:-pljesevicka.tabardi.hr}"
 CF_TOKEN_FILE="${CF_TOKEN_FILE:-$HOME/.cloudflare/api_token}"
 
 SSH="ssh -i $SSH_KEY -o StrictHostKeyChecking=no $SSH_USER@$SSH_HOST"
