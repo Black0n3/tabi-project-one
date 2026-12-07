@@ -88,6 +88,7 @@ class PortalProjectTest extends TestCase
                 'location' => ['title' => 'Dravska', 'text' => '', 'points' => [['label' => 'Do rijeke', 'value' => '50 m']]],
                 'contact_intro' => ['title' => 'Javite', 'accent' => 'se.', 'text' => ''],
                 'footer' => ['tagline' => 'Podnožje s portala.', 'disclaimer' => ''],
+                'investor' => ['name' => 'Investitor s portala', 'city' => '', 'url' => ''],
                 'architect' => ['name' => 'Ured s portala', 'city' => '', 'url' => ''],
             ],
         ];
@@ -98,12 +99,34 @@ class PortalProjectTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee(['Naslov s portala', 'Kuće uz rijeku.', 'Opis prvog kata.', 'Odlomak s portala.', 'Do rijeke', '031 111 222', 'Podnožje s portala.', 'Ured s portala', 'https://portal.test/storage/cover.webp?v=2'])
+            ->assertSee(['Naslov s portala', 'Kuće uz rijeku.', 'Opis prvog kata.', 'Odlomak s portala.', 'Do rijeke', '031 111 222', 'Podnožje s portala.', 'Investira', 'Investitor s portala', 'Ured s portala', 'https://portal.test/storage/cover.webp?v=2'])
             // Prazna galerija i tehnički opis nemaju ni odjeljak ni stavku u izborniku.
             ->assertDontSee(['href="#galerija"', 'id="gradnja"', 'Dvije zgrade, 6 stanova, 4 vrta.'], false)
             ->assertViewHas('units', fn ($units) => $units->sole()['interiors'] === [
                 ['src' => 'https://portal.test/storage/db.webp', 'thumb' => 'https://portal.test/storage/thumbs/db.webp', 'caption' => 'Dnevni boravak'],
             ]);
+    }
+
+    public function test_levels_and_story_without_a_title_are_left_out_and_the_rest_is_renumbered(): void
+    {
+        $response = $this->portalResponse();
+        $response['data'] = [
+            ...$response['data'],
+            'name' => 'Drava', 'address' => 'Dravska 1', 'map_query' => null, 'description' => '',
+            'contact' => ['phone' => null, 'email' => null], 'gallery' => [],
+            'page' => [
+                ...config('project'),
+                'levels' => ['title' => '', 'accent' => '', 'text' => '', 'items' => []],
+                'story' => ['title' => '', 'paragraphs' => ['Skriveni odlomak.'], 'image' => null, 'image_caption' => ''],
+            ],
+        ];
+        Http::fake(['portal.test/*' => Http::response($response)]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('01 — Stanovi')
+            ->assertDontSee(['— Etaže', '— Projekt', 'Skriveni odlomak.'])
+            ->assertDontSee('href="#projekt"', false);
     }
 
     public function test_unit_carries_the_3d_view_entered_on_the_portal(): void

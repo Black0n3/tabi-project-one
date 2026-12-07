@@ -11,6 +11,11 @@
     $levelContent = collect($levelsIntro['items'])->keyBy('order');
     $contactIntro = config('project.contact_intro');
     $fmt = fn ($n) => number_format((float) $n, 2, ',', '.');
+    // Odjeljci se numeriraju redom kojim se prikazuju; skriveni ne troše broj.
+    $sectionCount = 0;
+    $sectionNumber = function () use (&$sectionCount): string {
+        return sprintf('%02d', ++$sectionCount);
+    };
 @endphp
 
 <x-layouts.project>
@@ -56,12 +61,12 @@
     {{-- ============================================================
          ETAŽE — tri načina života
          ============================================================ --}}
-    @if ($levels->isNotEmpty())
+    @if ($levels->isNotEmpty() && filled($levelsIntro['title']))
         <section class="bg-clay text-cream">
             <div class="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 sm:py-28 lg:px-12">
                 <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between" data-reveal>
                     <div>
-                        <p class="eyebrow text-cream/70">01 — Etaže</p>
+                        <p class="eyebrow text-cream/70">{{ $sectionNumber() }} — Etaže</p>
                         <h2 class="mt-6 max-w-3xl font-display text-4xl font-light leading-[1.05] tracking-tight text-balance sm:text-6xl">{{ $levelsIntro['title'] }} <em class="italic">{{ $levelsIntro['accent'] }}</em></h2>
                     </div>
                     <p class="max-w-sm text-[15px] leading-relaxed text-cream/80">{{ $levelsIntro['text'] }}</p>
@@ -105,7 +110,7 @@
         <div class="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 sm:py-28 lg:px-12">
             <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
                 <div data-reveal>
-                    <p class="eyebrow text-clay-light">02 — Stanovi</p>
+                    <p class="eyebrow text-clay-light">{{ $sectionNumber() }} — Stanovi</p>
                     <h2 class="mt-6 font-display text-5xl font-light tracking-tight sm:text-7xl">Odaberite stan</h2>
                 </div>
                 <div class="flex flex-wrap items-center gap-x-8 gap-y-3" data-reveal>
@@ -121,7 +126,7 @@
                         {{-- Legenda oznaka uz stanove; samo za ono što barem jedan stan ima --}}
                         <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
                             @if ($units->contains(fn (array $unit) => filled($unit['tour'])))
-                                <p class="eyebrow flex items-center gap-2 text-cream/70"><x-icon-cube class="text-clay-light" />3D prikaz</p>
+                                <p class="eyebrow flex items-center gap-2 text-cream/70"><x-icon-cube class="text-clay-light" />Virtualna šetnja 360°</p>
                             @endif
                             @if ($units->contains(fn (array $unit) => filled($unit['interiors'])))
                                 <p class="eyebrow flex items-center gap-2 text-cream/70"><x-icon-photos />Prikazi interijera</p>
@@ -177,7 +182,7 @@
                                                 <span class="ml-2 text-cream/60" x-text="hoverUnit.floor + ' · ' + (hoverUnit.roomLabel || '') + ' · ' + area(hoverUnit.area) + ' m²'"></span>
                                             </p>
                                             <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-                                                <p x-show="hoverUnit.tour" class="eyebrow flex items-center gap-1.5 text-clay-light"><x-icon-cube />3D prikaz</p>
+                                                <p x-show="hoverUnit.tour" class="eyebrow flex items-center gap-1.5 text-clay-light"><x-icon-cube />Šetnja 360°</p>
                                                 <p x-show="hoverUnit.interiors.length" class="eyebrow flex items-center gap-1.5 text-cream/60"><x-icon-photos />Interijeri</p>
                                                 <p class="eyebrow flex items-center gap-2"><span class="h-2 w-2 rounded-full" :class="dotClass(hoverUnit.status)"></span><span x-text="hoverUnit.statusLabel"></span></p>
                                             </div>
@@ -197,7 +202,7 @@
                                                 <button type="button" class="pl-chip gap-2 border-cream/15 text-cream hover:border-cream" :class="floorFocus === f.order && 'border-cream'"
                                                     @mouseenter="floorFocus = null; hover = u.code" @mouseleave="hover = null" @click="open(u.code)">
                                                     <span class="h-1.5 w-1.5 shrink-0 rounded-full" :class="dotClass(u.status)"></span><span x-text="u.code"></span>
-                                                    <span x-show="u.tour" title="3D prikaz"><x-icon-cube class="text-clay-light" /><span class="sr-only">3D prikaz</span></span>
+                                                    <span x-show="u.tour" title="Virtualna šetnja 360°"><x-icon-cube class="text-clay-light" /><span class="sr-only">Virtualna šetnja 360°</span></span>
                                                     <span x-show="u.interiors.length" title="Prikazi interijera"><x-icon-photos class="text-cream/50" /><span class="sr-only">prikazi interijera</span></span>
                                                 </button>
                                             </template>
@@ -217,7 +222,7 @@
                                     <div class="relative aspect-[4/3] overflow-hidden border-b border-soot/10 bg-white p-6">
                                         <img :src="u.plan" :alt="'Tlocrt stana ' + u.code" loading="lazy" class="h-full w-full object-contain transition duration-700 group-hover:scale-[1.04]">
                                         <div class="absolute right-3 top-3 flex gap-1.5">
-                                            <span x-show="u.tour" class="flex items-center gap-1.5 rounded-full bg-clay px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-cream"><x-icon-cube />3D<span class="sr-only">prikaz</span></span>
+                                            <span x-show="u.tour" class="flex items-center gap-1.5 rounded-full bg-clay px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-cream"><x-icon-cube />360°<span class="sr-only">virtualna šetnja</span></span>
                                             <span x-show="u.interiors.length" class="flex items-center gap-1.5 rounded-full bg-soot px-2.5 py-1.5 font-mono text-[10px] tracking-[0.14em] text-cream" title="Prikazi interijera"><x-icon-photos /><span x-text="u.interiors.length"></span><span class="sr-only">prikaza interijera</span></span>
                                         </div>
                                     </div>
@@ -233,7 +238,7 @@
                                         </div>
                                     </div>
                                 </button>
-                                <a :href="u.sheet" download class="flex items-center justify-between border-t border-soot/10 px-6 py-4 font-mono text-[11px] uppercase tracking-[0.16em] text-soot/70 transition hover:bg-soot hover:text-cream" :aria-label="'Preuzmi PDF prezentaciju stana ' + u.code">
+                                <a :href="u.sheet" target="_blank" rel="noopener" class="flex items-center justify-between border-t border-soot/10 px-6 py-4 font-mono text-[11px] uppercase tracking-[0.16em] text-soot/70 transition hover:bg-soot hover:text-cream" :aria-label="'Preuzmi PDF prezentaciju stana ' + u.code">
                                     <span>Preuzmi PDF prezentaciju</span><span aria-hidden="true">↓</span>
                                 </a>
                                 </div>
@@ -262,11 +267,10 @@
                         <p class="eyebrow text-soot/50">Tlocrt</p>
                         <img :src="active.plan" :alt="'Tlocrt stana ' + active.code" class="mx-auto mt-4 block max-h-[58vh] w-auto max-w-full lg:max-h-[max(20rem,calc(100vh-19rem))]">
                         <div class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
-                            <button type="button" x-show="active.tour" @click="tourOpen = true" class="pl-btn gap-2 bg-clay text-cream hover:bg-soot"><x-icon-cube class="h-4 w-4" />3D prikaz stana</button>
+                            <button type="button" x-show="active.tour" @click="tourOpen = true" class="pl-btn gap-2 bg-clay text-cream hover:bg-soot"><x-icon-cube class="h-4 w-4" />Virtualna šetnja 360°</button>
                             <button type="button" x-show="active.interiors.length" @click="showRender(0)" class="pl-btn gap-2 bg-soot text-cream hover:bg-clay">
                                 <x-icon-photos class="h-4 w-4" />Prostorni prikazi interijera <span class="text-cream/60" x-text="active.interiors.length"></span>
                             </button>
-                            <a :href="active.sheet" download class="eyebrow inline-flex items-center gap-2 border-b border-clay pb-1 text-clay hover:text-clay-dark">Preuzmi PDF prezentaciju ↓</a>
                         </div>
                     </div>
 
@@ -322,7 +326,7 @@
                             <button type="button" class="pl-btn bg-clay text-cream hover:bg-soot disabled:cursor-not-allowed disabled:opacity-40" :disabled="active.status === 'prodano'" @click="inquire(active.code)">
                                 <span x-text="active.status === 'prodano' ? 'Stan je prodan' : 'Pošalji upit za stan ' + active.code"></span>
                             </button>
-                            <a :href="active.sheet" download class="pl-btn gap-2 border border-soot/30 text-soot hover:border-soot hover:bg-soot hover:text-cream">
+                            <a :href="active.sheet" target="_blank" rel="noopener" class="pl-btn gap-2 border border-soot/30 text-soot hover:border-soot hover:bg-soot hover:text-cream">
                                 <svg viewBox="0 0 20 20" fill="none" class="h-4 w-4" aria-hidden="true"><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 17h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                 Preuzmi PDF
                             </a>
@@ -335,17 +339,17 @@
                 </div>
             </template>
         </div>
-        {{-- 3D prikaz preko cijelog zaslona --}}
-        <div x-show="tourOpen" x-cloak x-transition.opacity class="fixed inset-0 z-[60] flex flex-col bg-soot-900 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="3D prikaz stana">
+        {{-- Virtualna šetnja preko cijelog zaslona --}}
+        <div x-show="tourOpen" x-cloak x-transition.opacity class="fixed inset-0 z-[60] flex flex-col bg-soot-900 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="Virtualna šetnja 360°">
             <template x-if="tourOpen && active">
                 <div class="flex min-h-0 flex-1 flex-col">
                     <div class="flex items-center justify-between gap-4 text-cream">
-                        <p class="eyebrow" x-text="'Stan ' + active.code + ' · 3D prikaz'"></p>
-                        <button type="button" @click="tourOpen = false" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-cream/20 hover:border-cream" aria-label="Zatvori 3D prikaz">
+                        <p class="eyebrow" x-text="'Stan ' + active.code + ' · Virtualna šetnja 360°'"></p>
+                        <button type="button" @click="tourOpen = false" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-cream/20 hover:border-cream" aria-label="Zatvori virtualnu šetnju">
                             <svg viewBox="0 0 20 20" fill="none" class="h-5 w-5"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
                         </button>
                     </div>
-                    <iframe :src="active.tour" :title="'3D prikaz stana ' + active.code" allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen" allowfullscreen class="mt-4 min-h-0 w-full flex-1 border-0"></iframe>
+                    <iframe :src="active.tour" :title="'Virtualna šetnja 360° — stan ' + active.code" allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen" allowfullscreen class="mt-4 min-h-0 w-full flex-1 border-0"></iframe>
                 </div>
             </template>
         </div>
@@ -380,11 +384,12 @@
     {{-- ============================================================
          PRIČA
          ============================================================ --}}
+    @if (filled($story['title']))
     <section id="projekt" class="relative bg-cream">
         <div class="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
             <div class="grid gap-12 lg:grid-cols-12">
                 <div class="lg:col-span-7" data-reveal>
-                    <p class="eyebrow text-clay">03 — Projekt</p>
+                    <p class="eyebrow text-clay">{{ $sectionNumber() }} — Projekt</p>
                     <h2 class="mt-6 font-display text-4xl font-light leading-[1.05] tracking-tight text-balance sm:text-6xl">{{ $story['title'] }}</h2>
                 </div>
                 <div class="space-y-5 text-[16px] leading-[1.8] text-soot-600 lg:col-span-4 lg:col-start-9 lg:pt-14" data-reveal style="--reveal-delay:150ms">
@@ -411,6 +416,7 @@
             <figcaption class="eyebrow mt-4 flex justify-between text-soot/50"><span>{{ $story['image_caption'] }}</span><span>Vizualizacija</span></figcaption>
         </figure>
     </section>
+    @endif
 
     {{-- ============================================================
          GALERIJA
@@ -422,7 +428,7 @@
         <div class="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
             <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between" data-reveal>
                 <div>
-                    <p class="eyebrow text-clay">04 — Galerija</p>
+                    <p class="eyebrow text-clay">{{ $sectionNumber() }} — Galerija</p>
                     <h2 class="mt-6 font-display text-5xl font-light leading-[1.02] tracking-tight sm:text-7xl">{{ $galleryIntro['title'] }}<br><em class="italic text-clay">{{ $galleryIntro['accent'] }}</em></h2>
                 </div>
                 <p class="max-w-sm text-[15px] leading-relaxed text-soot-600">{{ $galleryIntro['text'] }}</p>
@@ -474,7 +480,7 @@
         <div class="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
             <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between" data-reveal>
                 <div>
-                    <p class="eyebrow text-clay-light">05 — Gradnja</p>
+                    <p class="eyebrow text-clay-light">{{ $sectionNumber() }} — Gradnja</p>
                     <h2 class="mt-6 font-display text-5xl font-light leading-[1.02] tracking-tight sm:text-7xl">{{ $construction['title'] }}</h2>
                     <p class="mt-6 max-w-lg text-[15px] leading-relaxed text-cream/70">{{ $construction['intro'] }}</p>
                 </div>
@@ -504,7 +510,7 @@
     <section id="lokacija" class="bg-sand">
         <div class="mx-auto grid max-w-[1440px] gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-12 lg:px-12">
             <div class="lg:col-span-5" data-reveal>
-                <p class="eyebrow text-clay">06 — Lokacija</p>
+                <p class="eyebrow text-clay">{{ $sectionNumber() }} — Lokacija</p>
                 <h2 class="mt-6 font-display text-5xl font-light leading-[1.02] tracking-tight sm:text-6xl">{{ $location['title'] }}</h2>
                 <p class="mt-8 max-w-md text-[16px] leading-[1.8] text-soot-600">{{ $location['text'] }}</p>
                 <dl class="mt-10 border-t border-soot/15">
@@ -532,7 +538,7 @@
     <section id="kontakt" class="scroll-mt-[72px] bg-clay text-cream">
         <div class="mx-auto grid max-w-[1440px] gap-14 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-12 lg:px-12">
             <div class="lg:col-span-5" data-reveal>
-                <p class="eyebrow text-cream/70">07 — Kontakt</p>
+                <p class="eyebrow text-cream/70">{{ $sectionNumber() }} — Kontakt</p>
                 <h2 class="mt-6 font-display text-5xl font-light leading-[1.02] tracking-tight sm:text-7xl">{{ $contactIntro['title'] }}<br><em class="italic">{{ $contactIntro['accent'] }}</em></h2>
                 <p class="mt-8 max-w-sm text-[15px] leading-relaxed text-cream/85">{{ $contactIntro['text'] }}</p>
 

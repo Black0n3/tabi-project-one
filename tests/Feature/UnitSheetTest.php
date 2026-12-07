@@ -33,13 +33,13 @@ class UnitSheetTest extends TestCase
         return Unit::factory()->for($building)->create(array_merge(['code' => '2A', 'area_m2' => 97.46], $attributes));
     }
 
-    public function test_visitor_downloads_the_unit_presentation_as_pdf(): void
+    public function test_visitor_opens_the_unit_presentation_as_pdf_in_the_browser(): void
     {
         $unit = $this->makeUnit();
 
         $response = $this->get(route('units.sheet', $unit))
             ->assertOk()
-            ->assertDownload('pljesevicka-11-stan-2a.pdf');
+            ->assertHeader('content-disposition', 'inline; filename=pljesevicka-11-stan-2a.pdf');
 
         $this->assertStringStartsWith('%PDF', $response->getContent());
     }

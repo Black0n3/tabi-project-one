@@ -2,7 +2,7 @@
     // Odjeljci bez sadržaja ne prikazuju se, pa ni u izborniku.
     $navigation = array_filter([
         'Stanovi' => '#stanovi',
-        'Projekt' => '#projekt',
+        'Projekt' => filled(config('project.story.title')) ? '#projekt' : null,
         'Galerija' => config('project.gallery') ? '#galerija' : null,
         'Gradnja' => config('project.specs') ? '#gradnja' : null,
         'Lokacija' => '#lokacija',
@@ -63,15 +63,15 @@
         </main>
 
         <footer class="bg-soot-900 text-cream/70">
-            <div class="mx-auto grid max-w-[1440px] gap-12 px-5 py-16 sm:px-8 md:grid-cols-12 lg:px-12">
-                <div class="md:col-span-5">
+            <div class="mx-auto grid max-w-[1440px] gap-12 px-5 py-16 sm:px-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:px-12">
+                <div class="md:col-span-2 lg:col-span-4">
                     <p class="flex items-baseline gap-3 text-cream">
                         <span class="font-display text-3xl font-light">{{ $brand['name'] }}</span>
                         <span class="font-mono text-xs tracking-[0.2em] text-clay-light">{{ $brand['mark'] }}</span>
                     </p>
                     <p class="mt-5 max-w-sm text-sm leading-relaxed">{{ config('project.footer.tagline') }}</p>
                 </div>
-                <div class="md:col-span-3">
+                <div class="lg:col-span-3">
                     <p class="eyebrow text-cream/40">Adresa</p>
                     <p class="mt-4 text-sm leading-relaxed text-cream">{{ config('project.address') }}</p>
                     @if (config('project.contact.phone') || config('project.contact.email'))
@@ -84,8 +84,14 @@
                         @endif
                     @endif
                 </div>
+                @if (config('project.investor.name'))
+                    <div class="lg:col-span-2">
+                        <p class="eyebrow text-cream/40">Investira</p>
+                        <a @if (config('project.investor.url')) href="{{ config('project.investor.url') }}" target="_blank" rel="noopener" @endif class="mt-4 block text-sm text-cream hover:text-clay-light"><span class="uppercase">{{ config('project.investor.name') }}</span>@if (config('project.investor.city')), {{ config('project.investor.city') }}@endif</a>
+                    </div>
+                @endif
                 @if (config('project.architect.name'))
-                    <div class="md:col-span-4">
+                    <div class="lg:col-span-3">
                         <p class="eyebrow text-cream/40">Potpisuje arhitektonski ured</p>
                         <a @if (config('project.architect.url')) href="{{ config('project.architect.url') }}" target="_blank" rel="noopener" @endif class="mt-4 block text-sm text-cream hover:text-clay-light"><span class="uppercase">{{ config('project.architect.name') }}</span>@if (config('project.architect.city')), {{ config('project.architect.city') }}@endif</a>
                     </div>

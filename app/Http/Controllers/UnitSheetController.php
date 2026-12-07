@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\File;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Preuzimanje A4 PDF prezentacije stana. S portalom se ranije podijeljene poveznice
+ * A4 PDF prezentacija stana, otvara se u pregledniku. S portalom se ranije podijeljene poveznice
  * preusmjeravaju na prezentaciju koju izrađuje portal, s tekućom cijenom.
  */
 class UnitSheetController extends Controller
@@ -33,6 +33,6 @@ class UnitSheetController extends Controller
         return Pdf::loadView('pdf.unit-sheet', $sheet->data())
             ->setPaper('a4', 'landscape')
             ->setOption(['defaultFont' => 'DejaVu Sans', 'isFontSubsettingEnabled' => true])
-            ->download($sheet->filename());
+            ->stream($sheet->filename());
     }
 }

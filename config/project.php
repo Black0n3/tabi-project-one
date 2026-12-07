@@ -43,6 +43,12 @@ return [
         'email' => env('PROJECT_CONTACT_EMAIL'),
     ],
 
+    'investor' => [
+        'name' => 'Esseker Grupa',
+        'city' => 'Osijek',
+        'url' => 'https://esseker.com/',
+    ],
+
     'architect' => [
         'name' => 'A-Z Arhitektura',
         'city' => 'Osijek',
@@ -65,9 +71,9 @@ return [
         'lead' => 'Obiteljske zgrade s tri stana, terakota fasadom i ziđem od opeke — svaki stan sa svojim komadom vanjskog prostora.',
     ],
 
-    // Odjeljak s etažama; slika i opis po rednom broju etaže.
+    // Odjeljak s etažama; slika i opis po rednom broju etaže. Bez naslova se ne prikazuje.
     'levels' => [
-        'title' => 'Svaki stan ima svoj komad',
+        'title' => '',
         'accent' => 'neba.',
         'text' => 'Jedan stan po etaži, u svakoj zgradi. Odaberite etažu i pogledajte stanove.',
         'items' => [
@@ -77,8 +83,9 @@ return [
         ],
     ],
 
+    // Priča o projektu s brojkama i velikom slikom. Bez naslova se ne prikazuje.
     'story' => [
-        'title' => 'Mjerilo obiteljske kuće, komfor novogradnje.',
+        'title' => '',
         'paragraphs' => [
             'Plješevička 11 i 13 dvije su samostojeće obiteljske zgrade jedna do druge, svaka na vlastitoj čestici i sa samo tri stana — po jedan na svakoj etaži. Bez dugih hodnika i bez susjeda iznad glave na svakom koraku.',
             'Stan u prizemlju izlazi na terasu i privatno dvorište, stan na prvom katu dobiva lođu, terasu i vrtnu terasu s vanjskim stubištem, a stan na drugom katu natkrivenu lođu i terasu prema ulici.',
@@ -163,7 +170,7 @@ return [
      * etaže po oznaci stana.
      */
     'sheet' => [
-        'investor' => env('PROJECT_INVESTOR', 'TabarDI'),
+        'investor' => env('PROJECT_INVESTOR', 'Esseker Grupa'),
         'subtitle' => ['Obiteljska', 'zgrada'],
         'parking' => '1 PM',
         'ceiling_height' => 'Svijetla visina svih prostorija iznosi 2,7 m.',
