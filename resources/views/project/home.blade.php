@@ -10,6 +10,22 @@
     $levelsIntro = config('project.levels');
     $levelContent = collect($levelsIntro['items'])->keyBy('order');
     $contactIntro = config('project.contact_intro');
+    // Galerija ide u blokovima od pet (jedna velika i četiri male, velika naizmjence lijevo
+    // i desno); preostale slike popunjavaju zadnji red.
+    $galleryRest = $gallery->count() % 5;
+    $galleryBlocks = $gallery->count() - $galleryRest;
+    $galleryTile = function (int $i) use ($galleryRest, $galleryBlocks): string {
+        if ($i < $galleryBlocks) {
+            return in_array($i % 10, [0, 7], true) ? 'col-span-2 aspect-[4/3] lg:row-span-2 lg:aspect-auto' : 'aspect-[4/3]';
+        }
+
+        return match (true) {
+            $galleryRest === 1 => 'col-span-2 aspect-[4/3] lg:col-span-4 lg:aspect-[16/6]',
+            $galleryRest === 2 => 'aspect-[4/3] lg:col-span-2 lg:aspect-[8/3]',
+            $galleryRest === 3 && $i === $galleryBlocks => 'col-span-2 aspect-[4/3] lg:aspect-[8/3]',
+            default => 'aspect-[4/3]',
+        };
+    };
     $fmt = fn ($n) => number_format((float) $n, 2, ',', '.');
     // Odjeljci se numeriraju redom kojim se prikazuju; skriveni ne troše broj.
     $sectionCount = 0;
@@ -437,12 +453,7 @@
             <div class="mt-14 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 @foreach ($gallery as $i => $image)
                     <button type="button" @click="open = {{ $i }}" data-reveal style="--reveal-delay: {{ ($i % 4) * 80 }}ms"
-                        @class([
-                            'group relative overflow-hidden bg-sand text-left',
-                            'col-span-2 aspect-[4/3] lg:row-span-2 lg:aspect-auto' => $i === 0,
-                            'aspect-[4/3]' => $i > 0 && $i < 5,
-                            'aspect-[4/3] lg:col-span-2 lg:aspect-[8/3]' => $i >= 5,
-                        ])>
+                        class="group relative overflow-hidden bg-sand text-left {{ $galleryTile($i) }}">
                         <img src="{{ $image['src'] }}" alt="{{ $image['caption'] }}" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition duration-[1.2s] ease-out group-hover:scale-105">
                         <span class="absolute left-3 top-3 font-mono text-[10px] tracking-[0.2em] text-cream drop-shadow">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
                         <span class="absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-soot/80 to-transparent px-4 pb-3 pt-10 text-[13px] text-cream transition duration-500 group-hover:translate-y-0">{{ $image['caption'] }}</span>

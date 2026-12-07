@@ -59,11 +59,10 @@ return [
         'image' => 'images/projekt/cover.webp',
         // Vizualizacije eksterijera koje se izmjenjuju u pozadini, iza naslovne.
         'slides' => [
-            'images/projekt/vis-ulica.webp',
-            'images/projekt/vis-vrt.webp',
-            'images/projekt/vis-lodje.webp',
-            'images/projekt/vis-stubiste.webp',
-            'images/projekt/vis-ulaz.webp',
+            'images/projekt/vis-procelje.webp',
+            'images/projekt/vis-procelje-sumrak.webp',
+            'images/projekt/vis-dvoriste.webp',
+            'images/projekt/vis-terasa.webp',
         ],
         'eyebrow' => 'Osijek · Plješevička ulica · Obiteljske zgrade',
         'title' => 'Dvije kuće.',
@@ -77,9 +76,9 @@ return [
         'accent' => 'neba.',
         'text' => 'Jedan stan po etaži, u svakoj zgradi. Odaberite etažu i pogledajte stanove.',
         'items' => [
-            ['order' => 0, 'text' => 'Terasa i privatno dvorište, izlaz ravno iz dnevnog boravka.', 'image' => 'images/projekt/vis-vrt.webp'],
-            ['order' => 1, 'text' => 'Lođa, terasa i vrtna terasa — vanjskim stubištem silazi se u dvorište.', 'image' => 'images/projekt/vis-stubiste.webp'],
-            ['order' => 2, 'text' => 'Natkrivena lođa prema ulici i terasa iznad krošanja.', 'image' => 'images/projekt/vis-terase.webp'],
+            ['order' => 0, 'text' => 'Terasa i privatno dvorište, izlaz ravno iz dnevnog boravka.', 'image' => 'images/projekt/vis-terasa.webp'],
+            ['order' => 1, 'text' => 'Lođa, terasa i vrtna terasa — vanjskim stubištem silazi se u dvorište.', 'image' => 'images/projekt/vis-dvoriste.webp'],
+            ['order' => 2, 'text' => 'Natkrivena lođa prema ulici i terasa iznad krošanja.', 'image' => 'images/projekt/vis-procelje-vrt.webp'],
         ],
     ],
 
@@ -90,7 +89,7 @@ return [
             'Plješevička 11 i 13 dvije su samostojeće obiteljske zgrade jedna do druge, svaka na vlastitoj čestici i sa samo tri stana — po jedan na svakoj etaži. Bez dugih hodnika i bez susjeda iznad glave na svakom koraku.',
             'Stan u prizemlju izlazi na terasu i privatno dvorište, stan na prvom katu dobiva lođu, terasu i vrtnu terasu s vanjskim stubištem, a stan na drugom katu natkrivenu lođu i terasu prema ulici.',
         ],
-        'image' => 'images/projekt/vis-vrt.webp',
+        'image' => 'images/projekt/vis-terasa.webp',
         'image_caption' => 'Terasa i dvorište stana u prizemlju',
     ],
 
@@ -102,13 +101,16 @@ return [
     ],
 
     'gallery' => [
-        ['file' => 'images/projekt/vis-ulica.webp', 'caption' => 'Pogled s ulice — ulaz, parkiralište i fasada'],
-        ['file' => 'images/projekt/vis-vrt.webp', 'caption' => 'Vrt i terasa stana u prizemlju'],
-        ['file' => 'images/projekt/vis-stubiste.webp', 'caption' => 'Pogled s vrta — vanjsko stubište i terase'],
-        ['file' => 'images/projekt/vis-lodje.webp', 'caption' => 'Lođe 1. kata i ulazna ograda s nasadima'],
-        ['file' => 'images/projekt/vis-terase.webp', 'caption' => 'Terase stanova na 2. katu — pogled odozgo'],
-        ['file' => 'images/projekt/vis-ulaz.webp', 'caption' => 'Ulaz, parkiralište i fotonaponski paneli'],
-        ['file' => 'images/projekt/vis-krov.webp', 'caption' => 'Vanjsko stubište, ziđe od opeke i krovna ploha'],
+        ['file' => 'images/projekt/vis-pogled-s-ulice.webp', 'caption' => 'Pogled s ulice — ulaz, parkiralište i fasada'],
+        ['file' => 'images/projekt/vis-procelje.webp', 'caption' => 'Ulično pročelje'],
+        ['file' => 'images/projekt/vis-procelje-sumrak.webp', 'caption' => 'Ulično pročelje u sumrak'],
+        ['file' => 'images/projekt/vis-lodje-ulaz.webp', 'caption' => 'Lođe i ulaz na parkiralište'],
+        ['file' => 'images/projekt/vis-parkiraliste.webp', 'caption' => 'Parkirna mjesta i ograda s nasadima'],
+        ['file' => 'images/projekt/vis-ulica-odozgo.webp', 'caption' => 'Pogled na ulaze odozgo'],
+        ['file' => 'images/projekt/vis-dvoriste.webp', 'caption' => 'Dvorišno pročelje s vrtovima i vanjskim stubištima'],
+        ['file' => 'images/projekt/vis-terasa.webp', 'caption' => 'Terasa i vrt stana u prizemlju'],
+        ['file' => 'images/projekt/vis-procelje-vrt.webp', 'caption' => 'Pogled s vrta — vanjsko stubište i terase'],
+        ['file' => 'images/projekt/vis-stubiste-opeka.webp', 'caption' => 'Vanjsko stubište i ziđe od opeke'],
     ],
 
     'gallery_intro' => [
@@ -178,14 +180,14 @@ return [
             'Iskazane površine stanova informativnog su karaktera i moguća su manja odstupanja prije potpisivanja kupoprodajnog ugovora.',
         ],
         'yard_facade' => [
-            'image' => 'images/projekt/vis-stubiste.webp',
+            'image' => 'images/projekt/yard-facade.webp',
             'units' => [
-                '1A' => [[49.6, 59.3], [95.8, 59.3], [95.8, 88], [49.6, 88]],
-                '2A' => [[49.6, 32.9], [89.4, 32.9], [89.4, 59.3], [49.6, 59.3]],
-                '3A' => [[49.6, 6.9], [85.7, 6.9], [85.7, 32.9], [49.6, 32.9]],
-                '1B' => [[4.1, 59.3], [49.6, 59.3], [49.6, 88], [4.1, 88]],
-                '2B' => [[9.9, 32.9], [49.6, 32.9], [49.6, 59.3], [9.9, 59.3]],
-                '3B' => [[13.6, 6.9], [49.6, 6.9], [49.6, 32.9], [13.6, 32.9]],
+                '1A' => [[50, 60.5], [97, 60.5], [97, 88.5], [50, 88.5]],
+                '2A' => [[50, 34.8], [93.4, 34.8], [93.4, 60.5], [50, 60.5]],
+                '3A' => [[50, 10.4], [91.6, 10.4], [91.6, 34.8], [50, 34.8]],
+                '1B' => [[1.2, 60.5], [50, 60.5], [50, 88.5], [1.2, 88.5]],
+                '2B' => [[4.4, 34.8], [50, 34.8], [50, 60.5], [4.4, 60.5]],
+                '3B' => [[8.4, 10.4], [50, 10.4], [50, 34.8], [8.4, 34.8]],
             ],
         ],
         'site_plan' => [
