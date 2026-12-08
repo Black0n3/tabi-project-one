@@ -7,6 +7,7 @@ use App\Models\Inquiry;
 use App\Models\Unit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
@@ -139,6 +140,24 @@ class PortalProjectTest extends TestCase
         $this->travel(2)->minutes();
 
         $this->get('/')->assertOk()->assertViewHas('units', fn ($units) => $units->sole()['tour'] === 'https://kuula.co/share/collection/7dgHQ?fs=1');
+    }
+
+    public function test_link_preview_is_made_from_the_portal_render_or_leads_to_it(): void
+    {
+        $response = $this->portalResponse();
+        $response['data'] = [...$response['data'], 'name' => 'Drava', 'address' => 'Dravska 1', 'map_query' => null, 'description' => '', 'contact' => ['phone' => null, 'email' => null], 'gallery' => [], 'page' => config('project')];
+        $response['data']['buildings'][0]['units'][0]['interiors'] = [
+            ['url' => 'https://portal.test/storage/db.webp', 'thumb' => 'https://portal.test/storage/thumbs/db.webp', 'caption' => 'Dnevni boravak'],
+        ];
+        Http::fake([
+            'portal.test/api/*' => Http::response($response),
+            'portal.test/storage/db.webp' => Http::sequence()
+                ->push(UploadedFile::fake()->image('db.png', 800, 800)->getContent())
+                ->pushStatus(500),
+        ]);
+
+        $this->get('/stanovi/2A/pregled.jpg')->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->get('/stanovi/2A/pregled.jpg')->assertRedirect('https://portal.test/storage/db.webp');
     }
 
     public function test_last_answer_is_kept_while_the_portal_is_down(): void

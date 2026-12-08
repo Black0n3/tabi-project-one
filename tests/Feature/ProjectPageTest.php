@@ -59,6 +59,33 @@ class ProjectPageTest extends TestCase
         $this->get('/stanovi/2A')->assertRedirect('/?stan=2A#stanovi');
     }
 
+    public function test_shared_unit_link_describes_that_unit(): void
+    {
+        $this->makeUnit();
+
+        $this->get('/?stan=2A')
+            ->assertOk()
+            ->assertSee('<meta property="og:title" content="Stan 2A — '.config('project.name').'">', false)
+            ->assertSee('<meta property="og:url" content="'.route('units.show', '2A').'">', false)
+            ->assertSee('Četverosobni stan, 97,46 m² · 1. kat, Plješevička 11')
+            ->assertSee(route('units.preview', '2A').'?v=', false);
+
+        $this->get('/?stan=9Z')
+            ->assertOk()
+            ->assertSee('<meta property="og:title" content="'.config('project.name').'">', false)
+            ->assertDontSee('og:url', false);
+    }
+
+    public function test_shared_unit_link_has_a_jpeg_preview(): void
+    {
+        $this->makeUnit();
+
+        $response = $this->get('/stanovi/2A/pregled.jpg')->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+
+        $this->assertSame([1200, 630], array_slice(getimagesizefromstring($response->getContent()), 0, 2));
+        $this->get('/stanovi/9Z/pregled.jpg')->assertNotFound();
+    }
+
     public function test_sitemap_lists_the_project_page(): void
     {
         $this->get('/sitemap.xml')->assertOk()->assertSee(route('home'));

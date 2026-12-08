@@ -34,8 +34,8 @@
     };
 @endphp
 
-<x-layouts.project>
-    {{-- ============================================================
+<x-layouts.project :share="$share">
+    {{--============================================================
          HERO — vizualizacije eksterijera izmjenjuju se preko cijelog ekrana
          ============================================================ --}}
     <section id="top" class="relative flex min-h-[100svh] items-end overflow-hidden bg-soot">
@@ -118,7 +118,7 @@
          STANOVI — fasada / popis, filteri, detalj stana
          ============================================================ --}}
     <section id="stanovi" class="scroll-mt-[72px] bg-soot text-cream"
-        x-data="explorer({ units: @js($units), facades: @js($facades) })"
+        x-data="explorer({ units: @js($units), facades: @js($facades), project: @js(config('project.name')) })"
         @explorer-floor.window="focusFloor($event.detail.floor)"
         @keydown.escape.window="escape()"
         @keydown.arrow-right.window="stepRender(1)"
@@ -274,9 +274,12 @@
                     {{-- Tlocrt s prostorijama --}}
                     <div class="sticky top-0 z-10 flex items-center justify-between border-b border-soot/10 bg-cream/95 px-5 py-3 backdrop-blur lg:hidden">
                         <p class="eyebrow text-soot" x-text="'Stan ' + active.code"></p>
-                        <button type="button" @click="close()" class="flex h-10 w-10 items-center justify-center rounded-full border border-soot/15" aria-label="Zatvori">
-                            <svg viewBox="0 0 20 20" fill="none" class="h-5 w-5"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" @click="openShare()" class="eyebrow flex h-10 items-center gap-2 rounded-full border border-soot/15 px-4"><x-icon-share />Podijeli</button>
+                            <button type="button" @click="close()" class="flex h-10 w-10 items-center justify-center rounded-full border border-soot/15" aria-label="Zatvori">
+                                <svg viewBox="0 0 20 20" fill="none" class="h-5 w-5"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="relative bg-white p-6 sm:p-10 lg:overflow-y-auto">
@@ -294,9 +297,12 @@
                     <div class="flex flex-col p-6 sm:p-10 lg:overflow-y-auto">
                         <div class="flex items-start justify-between gap-4">
                             <p class="eyebrow text-soot/60" x-text="'Stan ' + active.code + ' · ' + active.building + ' · ' + active.floor"></p>
-                            <button type="button" @click="close()" class="-mr-2 -mt-2 hidden h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-sand lg:flex" aria-label="Zatvori">
-                                <svg viewBox="0 0 20 20" fill="none" class="h-5 w-5"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-                            </button>
+                            <div class="-mr-2 -mt-2 hidden shrink-0 items-center gap-2 lg:flex">
+                                <button type="button" @click="openShare()" class="eyebrow flex h-10 items-center gap-2 rounded-full border border-soot/20 px-4 transition hover:border-soot hover:bg-soot hover:text-cream"><x-icon-share />Podijeli</button>
+                                <button type="button" @click="close()" class="flex h-10 w-10 items-center justify-center rounded-full hover:bg-sand" aria-label="Zatvori">
+                                    <svg viewBox="0 0 20 20" fill="none" class="h-5 w-5"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                                </button>
+                            </div>
                         </div>
                         <h3 class="mt-3 font-display text-4xl font-light tracking-tight sm:text-5xl">
                             <span x-text="active.roomLabel || 'Stan'"></span>
@@ -355,6 +361,32 @@
                 </div>
             </template>
         </div>
+        {{-- Dijeljenje stana --}}
+        <div x-show="shareOpen" x-cloak x-transition.opacity class="fixed inset-0 z-[60] flex items-end justify-center bg-soot-900/70 sm:items-center sm:p-6" @click.self="shareOpen = false" role="dialog" aria-modal="true" aria-label="Podijeli stan">
+            <template x-if="shareOpen && active">
+                <div class="w-full max-w-md bg-cream p-6 text-soot sm:p-8">
+                    <div class="flex items-center justify-between gap-4">
+                        <p class="font-display text-3xl font-light" x-text="'Podijeli stan ' + active.code"></p>
+                        <button type="button" @click="shareOpen = false" class="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-sand" aria-label="Zatvori dijeljenje">
+                            <svg viewBox="0 0 20 20" fill="none" class="h-5 w-5"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        </button>
+                    </div>
+                    <div class="mt-6 grid grid-cols-2 gap-2">
+                        <template x-for="target in shareTargets(active)" :key="target.name">
+                            <a :href="target.href" :target="target.newTab ? '_blank' : null" rel="noopener" class="flex items-center gap-3 border border-soot/20 px-4 py-3.5 text-sm font-semibold transition hover:border-soot">
+                                <span class="h-2.5 w-2.5 shrink-0 rounded-full" :style="`background:${target.color}`"></span><span x-text="target.name"></span>
+                            </a>
+                        </template>
+                    </div>
+                    <div class="mt-4 flex border border-soot/20">
+                        <input type="text" readonly x-ref="shareLink" :value="active.url" @focus="$el.select()" aria-label="Poveznica na stan" class="min-w-0 flex-1 border-0 bg-white px-3 py-3 text-[13px] text-soot-600 focus:ring-0">
+                        <button type="button" @click="copyLink()" class="eyebrow shrink-0 bg-soot px-4 text-cream transition hover:bg-clay" x-text="copied ? 'Kopirano' : 'Kopiraj'"></button>
+                    </div>
+                    <button type="button" x-show="canShareNatively" @click="shareNatively()" class="pl-btn mt-4 w-full justify-center border border-soot/30 text-soot hover:bg-soot hover:text-cream">Više opcija…</button>
+                </div>
+            </template>
+        </div>
+
         {{-- Virtualna šetnja preko cijelog zaslona --}}
         <div x-show="tourOpen" x-cloak x-transition.opacity class="fixed inset-0 z-[60] flex flex-col bg-soot-900 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="Virtualna šetnja 360°">
             <template x-if="tourOpen && active">

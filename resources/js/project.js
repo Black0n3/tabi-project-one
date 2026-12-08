@@ -123,7 +123,7 @@ const STATUS = {
 
 const fmt = (n, digits = 2) => Number(n).toLocaleString('hr-HR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
-function explorer({ units, facades }) {
+function explorer({ units, facades, project }) {
     return {
         units,
         facades,
@@ -133,14 +133,20 @@ function explorer({ units, facades }) {
         activeCode: null,
         render: null,
         tourOpen: false,
+        shareOpen: false,
+        copied: false,
+        canShareNatively: typeof navigator.share === 'function',
 
         init() {
             this.readUrl();
+            // Stan otvoren iz poslane poveznice: stranica ispod detalja ne smije se pomicati.
+            document.documentElement.classList.toggle('overflow-hidden', !!this.activeCode);
             this.$watch('view', () => this.writeUrl());
             this.$watch('activeCode', (code) => {
                 document.documentElement.classList.toggle('overflow-hidden', !!code);
                 this.render = null;
                 this.tourOpen = false;
+                this.shareOpen = false;
                 this.writeUrl();
             });
         },
@@ -227,6 +233,10 @@ function explorer({ units, facades }) {
             this.showRender((this.render + dir + count) % count);
         },
         escape() {
+            if (this.shareOpen) {
+                this.shareOpen = false;
+                return;
+            }
             if (this.tourOpen) {
                 this.tourOpen = false;
                 return;
@@ -236,6 +246,42 @@ function explorer({ units, facades }) {
                 return;
             }
             this.close();
+        },
+        /* --- dijeljenje --- */
+        openShare() {
+            this.copied = false;
+            this.shareOpen = true;
+        },
+        shareText(u) {
+            return `Stan ${u.code} · ${u.roomLabel || 'Stan'}, ${fmt(u.area)} m² — ${project}`;
+        },
+        shareTargets(u) {
+            const url = encodeURIComponent(u.url);
+            const subject = encodeURIComponent(this.shareText(u));
+            const message = encodeURIComponent(`${this.shareText(u)} ${u.url}`);
+
+            return [
+                { name: 'WhatsApp', color: '#25D366', href: `https://wa.me/?text=${message}`, newTab: true },
+                { name: 'Viber', color: '#7360F2', href: `viber://forward?text=${message}`, newTab: false },
+                { name: 'Facebook', color: '#1877F2', href: `https://www.facebook.com/sharer/sharer.php?u=${url}`, newTab: true },
+                { name: 'E-mail', color: '#B5502F', href: `mailto:?subject=${subject}&body=${message}`, newTab: false },
+            ];
+        },
+        async copyLink() {
+            try {
+                await navigator.clipboard.writeText(this.active.url);
+                this.copied = true;
+            } catch {
+                this.$root.querySelector('[x-ref="shareLink"]')?.select();
+            }
+        },
+        async shareNatively() {
+            try {
+                await navigator.share({ title: this.shareText(this.active), url: this.active.url });
+                this.shareOpen = false;
+            } catch {
+                // Korisnik je zatvorio izbornik uređaja.
+            }
         },
         facts(u) {
             return [

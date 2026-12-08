@@ -1,3 +1,4 @@
+@props(['share' => null])
 @php
     // Odjeljci bez sadržaja ne prikazuju se, pa ni u izborniku.
     $navigation = array_filter([
@@ -20,9 +21,15 @@
         <meta name="description" content="{{ config('project.meta_description') }}">
         <link rel="canonical" href="{{ route('home') }}">
         <meta property="og:type" content="website">
-        <meta property="og:title" content="{{ config('project.name') }}">
-        <meta property="og:description" content="{{ config('project.meta_description') }}">
-        <meta property="og:image" content="{{ asset(config('project.hero.image')) }}">
+        <meta property="og:title" content="{{ $share['title'] ?? config('project.name') }}">
+        <meta property="og:description" content="{{ $share['description'] ?? config('project.meta_description') }}">
+        <meta property="og:image" content="{{ $share['image'] ?? asset(config('project.hero.image')) }}">
+        @if ($share)
+            <meta property="og:url" content="{{ $share['url'] }}">
+            <meta property="og:image:width" content="1200">
+            <meta property="og:image:height" content="630">
+            <meta name="twitter:card" content="summary_large_image">
+        @endif
         <meta name="theme-color" content="#F4EEE5">
 
         <link rel="preconnect" href="https://fonts.bunny.net">

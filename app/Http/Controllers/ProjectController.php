@@ -8,11 +8,17 @@ use App\Models\Floor;
 use App\Models\Room;
 use App\Models\Unit;
 use App\Support\PortalProject;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Intervention\Image\ImageManager;
 
 /**
  * Javna stranica projekta. Sadržaj, stanovi, pročelja i tlocrti dolaze iz centralnog
@@ -21,7 +27,51 @@ use Illuminate\View\View;
  */
 class ProjectController extends Controller
 {
-    public function __invoke(PortalProject $portal): View
+    public function __invoke(Request $request, PortalProject $portal): View
+    {
+        [$units, $facades] = $this->projectData($portal);
+        $shared = $units->firstWhere('code', $request->query('stan'));
+
+        return view('project.home', [
+            'share' => $shared ? $this->sharePayload($shared) : null,
+            'units' => $units,
+            'facades' => $facades,
+            'levels' => $this->levelsSummary($units),
+            'counts' => collect(UnitStatus::cases())->mapWithKeys(fn (UnitStatus $s) => [$s->value => $units->where('status', $s->value)->count()]),
+        ]);
+    }
+
+    /**
+     * Slika koja se uz poveznicu na stan prikazuje u porukama i na mrežama: prvi prikaz
+     * interijera, inače naslovnica. JPEG u omjeru 1,91:1 jer WebP ne čitaju sve aplikacije.
+     */
+    public function preview(PortalProject $portal, string $code): Response|RedirectResponse
+    {
+        [$units] = $this->projectData($portal);
+        $unit = $units->firstWhere('code', $code);
+
+        abort_unless($unit, 404);
+
+        $source = $this->previewSource($unit);
+        $local = public_path(Str::before(Str::after($source, asset('/')), '?'));
+        $contents = File::isFile($local) ? File::get($local) : $this->download($source);
+
+        if ($contents === null) {
+            return redirect()->away($source);
+        }
+
+        return response((string) ImageManager::gd()->read($contents)->cover(1200, 630)->toJpeg(80), 200, [
+            'Content-Type' => 'image/jpeg',
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
+    }
+
+    /**
+     * Stanovi i pročelja; sadržaj s portala (ako je postavljen) zamjenjuje onaj iz configa.
+     *
+     * @return array{0: Collection<int, array<string, mixed>>, 1: Collection<int, array<string, mixed>>}
+     */
+    protected function projectData(PortalProject $portal): array
     {
         $project = $portal->data();
 
@@ -33,14 +83,56 @@ class ProjectController extends Controller
             ? [$portal->units($project), $portal->facades($project)]
             : $this->localData();
 
-        $units = $units->map(fn (array $unit) => [...$unit, 'interiors' => $unit['interiors'] ?? $this->interiorsPayload($unit['code'])]);
-
-        return view('project.home', [
-            'units' => $units,
-            'facades' => $facades,
-            'levels' => $this->levelsSummary($units),
-            'counts' => collect(UnitStatus::cases())->mapWithKeys(fn (UnitStatus $s) => [$s->value => $units->where('status', $s->value)->count()]),
+        $units = $units->map(fn (array $unit) => [
+            ...$unit,
+            'interiors' => $unit['interiors'] ?? $this->interiorsPayload($unit['code']),
+            'url' => route('units.show', $unit['code']),
         ]);
+
+        return [$units, $facades];
+    }
+
+    /**
+     * Podaci za pregled poveznice na jedan stan. Bez cijene i statusa, jer aplikacije
+     * pregled dugo pamte.
+     *
+     * @param  array<string, mixed>  $unit
+     * @return array{title: string, description: string, image: string, url: string}
+     */
+    protected function sharePayload(array $unit): array
+    {
+        $area = fn (float $value): string => number_format($value, 2, ',', '.').' m²';
+
+        return [
+            'title' => 'Stan '.$unit['code'].' — '.config('project.name'),
+            'description' => collect([
+                trim($unit['roomLabel'].' stan').', '.$area($unit['area']),
+                $unit['outdoor'] > 0 ? '+ '.$area($unit['outdoor']).' vani' : null,
+                '· '.$unit['floor'].', '.$unit['building'],
+            ])->filter()->implode(' '),
+            // Nova slika mora dobiti novu adresu, inače aplikacije prikazuju staru.
+            'image' => route('units.preview', ['code' => $unit['code'], 'v' => substr(md5($this->previewSource($unit)), 0, 8)]),
+            'url' => $unit['url'],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $unit
+     */
+    protected function previewSource(array $unit): string
+    {
+        return $unit['interiors'][0]['src'] ?? asset(config('project.hero.image'));
+    }
+
+    protected function download(string $url): ?string
+    {
+        try {
+            $response = Http::connectTimeout(3)->timeout(8)->get($url);
+        } catch (ConnectionException) {
+            return null;
+        }
+
+        return $response->successful() ? $response->body() : null;
     }
 
     /**
